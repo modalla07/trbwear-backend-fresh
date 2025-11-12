@@ -14,6 +14,8 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
+
 
 // ---------- MIDDLEWARE ----------
 app.use(express.json({ limit: "5mb" }));
