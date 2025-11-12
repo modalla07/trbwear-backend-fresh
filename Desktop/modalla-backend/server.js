@@ -8,20 +8,17 @@ import apiRouter from "./routes/api.js";
 
 dotenv.config();
 
-// __dirname tanımı (ESM için)
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
-
 
 // ---------- MIDDLEWARE ----------
 app.use(express.json({ limit: "5mb" }));
 app.use(morgan("dev"));
 
-// ---------- STATİK DOSYALAR (frontend/admin) ----------
+// ---------- STATİK DOSYALAR ----------
 app.use(express.static(path.join(__dirname, "public")));
 
 // ---------- API ROTALARI ----------
