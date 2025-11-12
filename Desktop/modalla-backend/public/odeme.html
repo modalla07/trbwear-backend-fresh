@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ödeme - Modalla</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; padding-bottom: 80px; }
+        .header { background: #fff; padding: 12px 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 15px; position: sticky; top: 0; z-index: 1000; }
+        .back-btn { background: none; border: none; font-size: 24px; cursor: pointer; padding: 8px; }
+        .header-title { font-size: 18px; font-weight: 600; flex: 1; }
+        .section { background: #fff; padding: 20px; margin-bottom: 8px; }
+        .section-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .order-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .order-item:last-child { border-bottom: none; }
+        .item-image { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; }
+        .item-details { flex: 1; }
+        .item-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+        .item-info { font-size: 11px; color: #666; }
+        .item-price { font-size: 14px; font-weight: 600; color: #ff7b00; }
+        .item-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .item-btn { padding: 4px 10px; font-size: 11px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; }
+        .option-card { display: flex; align-items: center; gap: 12px; padding: 15px; border: 2px solid #eee; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+        .option-card:hover { border-color: #ff7b00; }
+        .option-card.selected { border-color: #ff7b00; background: rgba(255, 123, 0, 0.05); }
+        .option-card input[type="radio"] { width: 18px; height: 18px; accent-color: #ff7b00; }
+        .address-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; width: 100%; }
+        .address-title { font-size: 14px; font-weight: 600; flex: 1; }
+        .address-badge { background: #ff7b00; color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+        .address-text { font-size: 13px; color: #666; line-height: 1.4; margin-left: 30px; }
+        .payment-icon { width: 40px; height: 40px; background: #f8f8f8; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .installment-section { display: none; margin-top: 15px; }
+        .installment-section.show { display: block; }
+        .installment-option { display: flex; justify-content: space-between; padding: 14px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s; }
+        .installment-option:hover { border-color: #ff7b00; }
+        .installment-option.active { border-color: #ff7b00; background: rgba(255, 123, 0, 0.05); }
+        .total-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .total-row:last-child { border-bottom: none; padding-top: 15px; font-size: 16px; font-weight: 700; }
+        .total-row .discount { color: #22c55e; }
+        .checkout-section { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        .checkout-btn { width: 100%; background: linear-gradient(135deg, #ff7b00, #e66a00); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .checkout-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 15px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .form-input { width: 100%; padding: 12px; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px; }
+        .form-input:focus { outline: none; border-color: #ff7b00; }
+        .form-textarea { width: 100%; padding: 12px; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px; min-height: 80px; resize: vertical; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+        .btn-primary { background: #ff7b00; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .add-address-btn { width: 100%; padding: 12px; background: transparent; border: 2px dashed #ddd; border-radius: 10px; color: #ff7b00; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .guest-alert { background: #fff3e0; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #ff7b00; }
+        .success-icon { width: 80px; height: 80px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 40px; color: white; }
+        
+        /* KUPON KODU */
+        .coupon-section { display: flex; gap: 10px; margin-bottom: 15px; }
+        .coupon-input { flex: 1; padding: 12px; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px; text-transform: uppercase; }
+        .coupon-btn { padding: 12px 20px; background: #ff7b00; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .coupon-success { background: #d1fae5; color: #065f46; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; display: none; }
+        .coupon-success.show { display: flex; align-items: center; gap: 8px; }
+        
+        /* SÖZLEŞME ONAYLARI */
+        .contracts-section { background: #fff; padding: 20px; margin-bottom: 8px; }
+        .contract-checkbox { display: flex; gap: 10px; margin-bottom: 12px; padding: 12px; background: #f8f9fa; border-radius: 8px; border: 2px solid #e5e5e5; transition: all 0.3s; }
+        .contract-checkbox:hover { border-color: #ff7b00; }
+        .contract-checkbox.checked { border-color: #22c55e; background: #f0fdf4; }
+        .contract-checkbox input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; margin-top: 2px; accent-color: #22c55e; }
+        .contract-label { flex: 1; font-size: 13px; line-height: 1.5; cursor: pointer; }
+        .contract-label strong { font-weight: 700; color: #333; }
+        .contract-label a { color: #ff7b00; text-decoration: underline; }
+        .contracts-warning { background: #fee; color: #c00; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 15px; display: none; }
+        
+        /* 3D SECURE MODAL */
+        .secure-3d-modal { position: fixed; inset: 0; background: white; z-index: 9999; display: none; flex-direction: column; }
+        .secure-3d-modal.show { display: flex; }
+        .secure-header { background: linear-gradient(135deg, #1e40af, #1e3a8a); color: white; padding: 20px; text-align: center; }
+        .secure-body { flex: 1; padding: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .secure-logo { font-size: 64px; margin-bottom: 20px; }
+        .secure-title { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+        .secure-text { font-size: 14px; color: #666; margin-bottom: 30px; text-align: center; }
+        .secure-code-input { width: 200px; padding: 16px; border: 3px solid #e5e5e5; border-radius: 10px; font-size: 32px; text-align: center; letter-spacing: 10px; margin-bottom: 20px; }
+        .secure-timer { font-size: 14px; color: #666; margin-bottom: 20px; }
+        
+        /* KAYITLI KARTLAR */
+        .saved-cards { margin-bottom: 15px; }
+        .saved-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 2px solid #e5e5e5; border-radius: 10px; margin-bottom: 10px; cursor: pointer; }
+        .saved-card.selected { border-color: #ff7b00; background: rgba(255, 123, 0, 0.05); }
+        .card-icon { width: 50px; height: 35px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; }
+        
+        /* KARGO ŞİRKETİ */
+        .cargo-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+        .cargo-card { padding: 12px; border: 2px solid #e5e5e5; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .cargo-card:hover { border-color: #ff7b00; }
+        .cargo-card.selected { border-color: #ff7b00; background: rgba(255, 123, 0, 0.05); }
+        .cargo-logo { font-size: 24px; margin-bottom: 8px; }
+        .cargo-name { font-size: 12px; font-weight: 600; }
+        .cargo-time { font-size: 11px; color: #666; }
+        
+        @media (min-width: 768px) { body { max-width: 600px; margin: 0 auto; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i></button>
+        <div class="header-title">Ödeme</div>
+    </div>
+
+    <div id="page-content"></div>
+
+    <!-- 3D SECURE MODAL -->
+    <div class="secure-3d-modal" id="secure3dModal">
+        <div class="secure-header">
+            <div style="font-size: 32px; margin-bottom: 10px;">🔒</div>
+            <div style="font-size: 18px; font-weight: 700;">3D Secure Doğrulama</div>
+            <div style="font-size: 12px; opacity: 0.9; margin-top: 5px;">Güvenli Ödeme Sistemi</div>
+        </div>
+        <div class="secure-body">
+            <div class="secure-logo">📱</div>
+            <div class="secure-title">SMS Doğrulama</div>
+            <div class="secure-text">
+                **** **** **** 1234 numaralı kartınıza<br>
+                gönderilen 6 haneli kodu giriniz
+            </div>
+            <input type="text" class="secure-code-input" id="secure3dCode" placeholder="000000" maxlength="6">
+            <div class="secure-timer">Kalan süre: <span id="secureTimer">120</span> saniye</div>
+            <button class="btn btn-primary" onclick="verify3DSecure()" style="max-width: 200px;">Doğrula</button>
+            <button class="btn btn-secondary" onclick="cancel3DSecure()" style="max-width: 200px;">İptal</button>
+        </div>
+    </div>
+
+    <!-- KART BİLGİLERİ MODAL -->
+    <div class="modal" id="cardModal">
+        <div class="modal-content">
+            <div class="modal-title">Kart Bilgileri</div>
+            
+            <!-- KAYITLI KARTLAR -->
+            <div class="saved-cards" id="savedCardsSection" style="display: none;">
+                <div class="form-label">Kayıtlı Kartlarım</div>
+                <div id="savedCardsList"></div>
+                <div style="text-align: center; margin: 15px 0; color: #999;">veya</div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Kart Üzerindeki İsim</label>
+                <input type="text" class="form-input" id="cardName" placeholder="AD SOYAD">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Kart Numarası</label>
+                <input type="text" class="form-input" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19">
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">Son Kullanma</label>
+                    <input type="text" class="form-input" id="cardExpiry" placeholder="AA/YY" maxlength="5">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label class="form-label">CVV</label>
+                    <input type="text" class="form-input" id="cardCvv" placeholder="000" maxlength="3">
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="saveCard" style="width: 18px; height: 18px;">
+                    <span style="font-size: 13px;">Kartımı kaydet (güvenli)</span>
+                </label>
+            </div>
+            <div style="background: #f0f9ff; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 12px; color: #0c4a6e;">
+                <i class="fas fa-shield-alt"></i> Ödeme bilgileriniz SSL ile güvenli şekilde şifrelenmektedir.
+            </div>
+            <button class="btn btn-primary" onclick="processCard()">Kaydet</button>
+            <button class="btn btn-secondary" onclick="closeModal('cardModal')">İptal</button>
+        </div>
+    </div>
+
+    <!-- ADRES MODAL -->
+    <div class="modal" id="addressModal">
+        <div class="modal-content">
+            <div class="modal-title">Teslimat Adresi</div>
+            <div class="form-group">
+                <label class="form-label">Adres Başlığı</label>
+                <input type="text" class="form-input" id="addrTitle" placeholder="Örn: Ev, İş">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Ad Soyad</label>
+                <input type="text" class="form-input" id="addrName" placeholder="Ad Soyad">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Telefon</label>
+                <input type="tel" class="form-input" id="addrPhone" placeholder="+90 555 000 00 00">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Şehir</label>
+                <input type="text" class="form-input" id="addrCity" placeholder="Şehir">
+            </div>
+            <div class="form-group">
+                <label class="form-label">İlçe</label>
+                <input type="text" class="form-input" id="addrDistrict" placeholder="İlçe">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Adres</label>
+                <textarea class="form-input" id="addrText" placeholder="Mahalle, sokak, bina no..." style="min-height: 80px; resize: vertical;"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="saveAddress()">Kaydet</button>
+            <button class="btn btn-secondary" onclick="closeModal('addressModal')">İptal</button>
+        </div>
+    </div>
+
+    <!-- BAŞARILI SİPARİŞ MODAL -->
+    <div class="modal" id="successModal">
+        <div class="modal-content" style="text-align: center;">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <div style="font-size: 20px; font-weight: 700; margin-bottom: 10px;">Sipariş Tamamlandı!</div>
+            <div style="font-size: 14px; color: #666; margin-bottom: 20px;" id="orderNum"></div>
+            <button class="btn btn-primary" onclick="window.location.href='index.html'">Ana Sayfaya Dön</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [], currentUser = null, selectedAddress = null, billingAddress = null, deliveryPrice = 0, cargoCompany = 'MNG', 
+            paymentType = 'credit-card', installment = 1, cardSaved = false, couponDiscount = 0, appliedCoupon = null, 
+            orderNote = '', sameAsBilling = true, selectedSavedCard = null;
+
+        // ✅ KUPON VERİTABANI
+        const coupons = {
+            'HOSGELDIN10': { type: 'percent', value: 10, minOrder: 0, description: '%10 İndirim' },
+            'YENIYIL25': { type: 'fixed', value: 25, minOrder: 100, description: '25 TL İndirim' },
+            'UCRETSIZ': { type: 'shipping', value: 0, minOrder: 0, description: 'Ücretsiz Kargo' },
+            'INDIRIM50': { type: 'fixed', value: 50, minOrder: 200, description: '50 TL İndirim' },
+            'FLASH20': { type: 'percent', value: 20, minOrder: 150, description: '%20 İndirim' }
+        };
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            currentUser = JSON.parse(localStorage.getItem('modallaCurrentUser'));
+            cart = JSON.parse(localStorage.getItem('modallaCart')) || [];
+            if (cart.length === 0) {
+                document.getElementById('page-content').innerHTML = '<div style="text-align: center; padding: 60px 20px; background: #fff;"><div style="font-size: 48px; color: #ddd; margin-bottom: 20px;"><i class="fas fa-shopping-cart"></i></div><h3>Sepetiniz Boş</h3><p style="color: #666; margin: 10px 0 20px;">Alışverişe başlamak için ürünleri sepetinize ekleyin</p><a href="index.html" style="background: #ff7b00; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block;">Alışverişe Başla</a></div>';
+                return;
+            }
+            loadSavedCards();
+            renderPage();
+            setupCardFormatting();
+        }
+
+        function renderPage() {
+            const total = cart.reduce((sum, item) => sum + (item.currentPrice || item.price) * item.quantity, 0);
+            document.getElementById('page-content').innerHTML = `
+                ${renderOrderSummary()}
+                ${renderCouponSection()}
+                ${renderDelivery()}
+                ${renderAddress()}
+                ${renderBillingAddress()}
+                ${renderPayment()}
+                ${renderOrderNote()}
+                ${renderContracts()}
+                ${renderTotal(total)}
+                ${renderCheckout()}
+            `;
+            
+            // Taksit seçenekleri event listener
+            document.querySelectorAll('.installment-option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    document.querySelectorAll('.installment-option').forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                    installment = parseInt(this.dataset.installment);
+                    updateTotal();
+                });
+            });
+            
+            // Sözleşme checkbox'ları event listener
+            document.querySelectorAll('.contract-checkbox input').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    if (this.checked) {
+                        this.parentElement.classList.add('checked');
+                    } else {
+                        this.parentElement.classList.remove('checked');
+                    }
+                });
+            });
+        }
+
+        function renderOrderSummary() {
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-shopping-bag"></i> Sipariş Özeti</div>
+                ${cart.map(item => `
+                    <div class="order-item">
+                        <img src="${item.image}" class="item-image">
+                        <div class="item-details">
+                            <div class="item-name">${item.title || item.name}</div>
+                            <div class="item-info">${item.brand || 'Modalla'} • Beden: ${item.size || item.selectedSize || '-'} • Renk: ${item.color || item.selectedColor || '-'}</div>
+                            <div class="item-actions">
+                                <button class="item-btn" onclick="changeCartQuantity('${item.id}', ${item.quantity - 1})">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span style="padding: 0 8px; font-weight: 600;">${item.quantity}</span>
+                                <button class="item-btn" onclick="changeCartQuantity('${item.id}', ${item.quantity + 1})">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <button class="item-btn" onclick="removeFromCart('${item.id}')" style="color: #ef4444;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="item-price">${((item.currentPrice || item.price) * item.quantity).toFixed(2)} TL</div>
+                    </div>
+                `).join('')}
+            </div>`;
+        }
+
+        // ✅ KUPON BÖLÜMÜ
+        function renderCouponSection() {
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-tag"></i> İndirim Kuponu</div>
+                <div class="coupon-success" id="couponSuccess"></div>
+                <div class="coupon-section">
+                    <input type="text" class="coupon-input" id="couponInput" placeholder="Kupon kodunuz" ${appliedCoupon ? 'disabled' : ''}>
+                    <button class="coupon-btn" onclick="${appliedCoupon ? 'removeCoupon()' : 'applyCoupon()'}">
+                        ${appliedCoupon ? 'Kaldır' : 'Uygula'}
+                    </button>
+                </div>
+                <div style="font-size: 12px; color: #666; margin-top: 10px;">
+                    <strong>Geçerli Kuponlar:</strong> HOSGELDIN10, YENIYIL25, UCRETSIZ, INDIRIM50, FLASH20
+                </div>
+            </div>`;
+        }
+
+        function renderDelivery() {
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + 3);
+            const fastDeliveryDate = new Date();
+            fastDeliveryDate.setDate(fastDeliveryDate.getDate() + 1);
+            
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-truck"></i> Teslimat</div>
+                <div class="option-card ${deliveryPrice === 0 ? 'selected' : ''}" onclick="selectDelivery(this, 0)">
+                    <input type="radio" name="delivery" ${deliveryPrice === 0 ? 'checked' : ''}>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">Ücretsiz Kargo</div>
+                        <div style="font-size: 12px; color: #666;">3-5 iş günü • Tahmini: ${deliveryDate.toLocaleDateString('tr-TR')}</div>
+                    </div>
+                    <div style="color: #22c55e; font-weight: 600;">Ücretsiz</div>
+                </div>
+                <div class="option-card ${deliveryPrice === 29.99 ? 'selected' : ''}" onclick="selectDelivery(this, 29.99)">
+                    <input type="radio" name="delivery" ${deliveryPrice === 29.99 ? 'checked' : ''}>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 4px;">Hızlı Kargo</div>
+                        <div style="font-size: 12px; color: #666;">1-2 iş günü • Tahmini: ${fastDeliveryDate.toLocaleDateString('tr-TR')}</div>
+                    </div>
+                    <div style="color: #22c55e; font-weight: 600;">29.99 TL</div>
+                </div>
+                
+                <div class="section-title" style="margin-top: 20px;">Kargo Şirketi</div>
+                <div class="cargo-options">
+                    <div class="cargo-card ${cargoCompany === 'MNG' ? 'selected' : ''}" onclick="selectCargo('MNG')">
+                        <div class="cargo-logo">📦</div>
+                        <div class="cargo-name">MNG Kargo</div>
+                        <div class="cargo-time">Hızlı Teslimat</div>
+                    </div>
+                    <div class="cargo-card ${cargoCompany === 'Yurtici' ? 'selected' : ''}" onclick="selectCargo('Yurtici')">
+                        <div class="cargo-logo">🚚</div>
+                        <div class="cargo-name">Yurtiçi Kargo</div>
+                        <div class="cargo-time">Güvenilir</div>
+                    </div>
+                    <div class="cargo-card ${cargoCompany === 'Aras' ? 'selected' : ''}" onclick="selectCargo('Aras')">
+                        <div class="cargo-logo">📮</div>
+                        <div class="cargo-name">Aras Kargo</div>
+                        <div class="cargo-time">Ekonomik</div>
+                    </div>
+                    <div class="cargo-card ${cargoCompany === 'PTT' ? 'selected' : ''}" onclick="selectCargo('PTT')">
+                        <div class="cargo-logo">🏤</div>
+                        <div class="cargo-name">PTT Kargo</div>
+                        <div class="cargo-time">Devlet Güvencesi</div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderAddress() {
+            const addresses = JSON.parse(localStorage.getItem('modallaAddresses')) || [];
+            const guestAddr = JSON.parse(localStorage.getItem('modallaGuestAddress'));
+            if (currentUser) {
+                selectedAddress = addresses[0];
+                if (addresses.length === 0) return `<div class="section"><div class="section-title"><i class="fas fa-map-marker-alt"></i> Teslimat Adresi</div><p style="color: #666; margin-bottom: 15px; font-size: 14px;">Kayıtlı adresiniz yok.</p><button class="add-address-btn" onclick="window.location.href='hesabim.html'"><i class="fas fa-plus"></i> Yeni Adres Ekle</button></div>`;
+                return `<div class="section"><div class="section-title"><i class="fas fa-map-marker-alt"></i> Teslimat Adresi</div>${addresses.map((addr, i) => `<div class="option-card ${i === 0 ? 'selected' : ''}" onclick="selectAddr(this, ${addr.id})"><div style="width: 100%;"><div class="address-header"><input type="radio" name="address" ${i === 0 ? 'checked' : ''}><div class="address-title">${addr.title}</div>${addr.isDefault ? '<div class="address-badge">Varsayılan</div>' : ''}</div><div class="address-text">${addr.name}<br>${addr.text}<br>${addr.district} / ${addr.city}<br>Tel: ${addr.phone}</div></div></div>`).join('')}<button class="add-address-btn" onclick="window.location.href='hesabim.html'"><i class="fas fa-plus"></i> Yeni Adres Ekle</button></div>`;
+            }
+            if (guestAddr) {
+                selectedAddress = guestAddr;
+                return `<div class="section"><div class="section-title"><i class="fas fa-map-marker-alt"></i> Teslimat Adresi</div><div class="guest-alert"><p style="font-size: 13px; color: #e65100; margin-bottom: 8px;"><i class="fas fa-info-circle"></i> <strong>Misafir olarak alışveriş yapıyorsunuz</strong></p><p style="font-size: 12px; color: #666; margin-bottom: 10px;">Hesap oluşturarak siparişlerinizi takip edebilirsiniz.</p><button onclick="window.location.href='login.html'" style="background: #ff7b00; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Hesap Oluştur</button></div><div class="option-card selected"><div style="width: 100%;"><div class="address-header"><input type="radio" name="address" checked><div class="address-title">${guestAddr.title}</div></div><div class="address-text">${guestAddr.name}<br>${guestAddr.text}<br>${guestAddr.district} / ${guestAddr.city}<br>Tel: ${guestAddr.phone}</div></div></div><button class="add-address-btn" onclick="openModal('addressModal')"><i class="fas fa-edit"></i> Adresi Düzenle</button></div>`;
+            }
+            return `<div class="section"><div class="section-title"><i class="fas fa-map-marker-alt"></i> Teslimat Adresi</div><div class="guest-alert"><p style="font-size: 13px; color: #e65100; margin-bottom: 8px;"><i class="fas fa-info-circle"></i> <strong>Misafir olarak alışveriş yapıyorsunuz</strong></p><p style="font-size: 12px; color: #666; margin-bottom: 10px;">Hesap oluşturarak siparişlerinizi takip edebilirsiniz.</p><button onclick="window.location.href='login.html'" style="background: #ff7b00; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Hesap Oluştur</button></div><button class="add-address-btn" onclick="openModal('addressModal')"><i class="fas fa-plus"></i> Adres Ekle</button></div>`;
+        }
+
+        // ✅ FATURA ADRESİ
+        function renderBillingAddress() {
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-file-invoice"></i> Fatura Adresi</div>
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                    <input type="checkbox" id="sameAsBillingCheck" ${sameAsBilling ? 'checked' : ''} onchange="toggleBillingAddress()" style="width: 20px; height: 20px;">
+                    <span style="font-size: 14px;">Fatura adresi teslimat adresiyle aynı</span>
+                </label>
+                <div id="billingAddressSection" style="display: ${sameAsBilling ? 'none' : 'block'}; margin-top: 15px;">
+                    <button class="add-address-btn" onclick="openModal('addressModal')">
+                        <i class="fas fa-plus"></i> Fatura Adresi Ekle
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function renderPayment() {
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-credit-card"></i> Ödeme Yöntemi</div>
+                <div class="option-card ${paymentType === 'credit-card' ? 'selected' : ''}" onclick="selectPayment(this, 'credit-card')">
+                    <input type="radio" name="payment" ${paymentType === 'credit-card' ? 'checked' : ''}>
+                    <div class="payment-icon"><i class="fas fa-credit-card"></i></div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">Kredi Kartı</div>
+                        <div style="font-size: 12px; color: #666;">Visa, Mastercard, Taksitli</div>
+                    </div>
+                </div>
+                <div class="option-card ${paymentType === 'debit-card' ? 'selected' : ''}" onclick="selectPayment(this, 'debit-card')">
+                    <input type="radio" name="payment" ${paymentType === 'debit-card' ? 'checked' : ''}>
+                    <div class="payment-icon"><i class="fas fa-money-check"></i></div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">Banka Kartı</div>
+                        <div style="font-size: 12px; color: #666;">Tek çekim</div>
+                    </div>
+                </div>
+                <div class="option-card ${paymentType === 'cash' ? 'selected' : ''}" onclick="selectPayment(this, 'cash')">
+                    <input type="radio" name="payment" ${paymentType === 'cash' ? 'checked' : ''}>
+                    <div class="payment-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">Kapıda Ödeme</div>
+                        <div style="font-size: 12px; color: #666;">Nakit veya kart</div>
+                    </div>
+                </div>
+                <div class="installment-section ${paymentType === 'credit-card' ? 'show' : ''}" id="installments">${renderInstallments()}</div>
+            </div>`;
+        }
+
+        function renderInstallments() {
+            const total = getGrandTotal();
+            return `<div class="installment-option active" data-installment="1"><div><input type="radio" name="inst" checked>Tek Çekim</div><strong>${total.toFixed(2)} TL</strong></div><div class="installment-option" data-installment="3"><div><input type="radio" name="inst">3 Taksit</div><strong>3 x ${(total / 3).toFixed(2)} TL</strong></div><div class="installment-option" data-installment="6"><div><input type="radio" name="inst">6 Taksit</div><strong>6 x ${(total / 6).toFixed(2)} TL</strong></div><div class="installment-option" data-installment="9"><div><input type="radio" name="inst">9 Taksit</div><strong>9 x ${(total / 9).toFixed(2)} TL</strong></div>`;
+        }
+
+        // ✅ SİPARİŞ NOTU
+        function renderOrderNote() {
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-comment"></i> Sipariş Notu (Opsiyonel)</div>
+                <textarea class="form-textarea" id="orderNoteInput" placeholder="Sipariş için özel bir notunuz varsa buraya yazabilirsiniz..." oninput="orderNote = this.value">${orderNote}</textarea>
+            </div>`;
+        }
+
+        // ✅ SÖZLEŞME ONAYLARI (YASAL ZORUNLULUK!)
+        function renderContracts() {
+            return `<div class="contracts-section">
+                <div class="section-title"><i class="fas fa-file-contract"></i> Sözleşme Onayları</div>
+                <div class="contract-checkbox" id="contract-kvkk">
+                    <input type="checkbox" id="kvkkCheck">
+                    <label class="contract-label" for="kvkkCheck">
+                        <strong>KVKK Aydınlatma Metni</strong>'ni okudum, kişisel verilerimin işlenmesine onay veriyorum. 
+                        <a href="kvkk.html" target="_blank">Metni Oku</a>
+                    </label>
+                </div>
+                <div class="contract-checkbox" id="contract-sales">
+                    <input type="checkbox" id="salesCheck">
+                    <label class="contract-label" for="salesCheck">
+                        <strong>Mesafeli Satış Sözleşmesi</strong>'ni okudum, kabul ediyorum. 
+                        <a href="sozlesme.html" target="_blank">Sözleşmeyi Oku</a>
+                    </label>
+                </div>
+                <div class="contract-checkbox" id="contract-info">
+                    <input type="checkbox" id="infoCheck">
+                    <label class="contract-label" for="infoCheck">
+                        <strong>Ön Bilgilendirme Formu</strong>'nu okudum, onaylıyorum. 
+                        <a href="on-bilgilendirme.html" target="_blank">Formu Oku</a>
+                    </label>
+                </div>
+                <div class="contracts-warning" id="contractsWarning">
+                    <i class="fas fa-exclamation-triangle"></i> Lütfen tüm sözleşmeleri onaylayın!
+                </div>
+            </div>`;
+        }
+
+        function renderTotal(subtotal) {
+            const discount = couponDiscount;
+            const shipping = appliedCoupon?.type === 'shipping' ? 0 : deliveryPrice;
+            const total = subtotal - discount + shipping;
+            return `<div class="section">
+                <div class="section-title"><i class="fas fa-receipt"></i> Ödeme Özeti</div>
+                <div class="total-row"><span>Ara Toplam</span><span>${subtotal.toFixed(2)} TL</span></div>
+                ${discount > 0 ? `<div class="total-row"><span>İndirim ${appliedCoupon ? `(${appliedCoupon.code})` : ''}</span><span class="discount">-${discount.toFixed(2)} TL</span></div>` : ''}
+                <div class="total-row"><span>Kargo</span><span id="shipCost">${shipping === 0 ? 'Ücretsiz' : shipping.toFixed(2) + ' TL'}</span></div>
+                ${installment > 1 ? `<div class="total-row"><span>Taksit</span><span>${installment} x ${(total / installment).toFixed(2)} TL</span></div>` : ''}
+                <div class="total-row"><span>Toplam</span><span id="totalCost">${total.toFixed(2)} TL</span></div>
+            </div>`;
+        }
+
+        function renderCheckout() {
+            return `<div class="checkout-section"><button class="checkout-btn" onclick="checkout()"><i class="fas fa-lock"></i> Siparişi Tamamla</button></div>`;
+        }
+
+        function selectDelivery(el, price) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+            deliveryPrice = price;
+            updateTotal();
+        }
+
+        function selectCargo(company) {
+            cargoCompany = company;
+            document.querySelectorAll('.cargo-card').forEach(c => c.classList.remove('selected'));
+            event.target.closest('.cargo-card').classList.add('selected');
+        }
+
+        function selectAddr(el, id) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+            const addrs = JSON.parse(localStorage.getItem('modallaAddresses')) || [];
+            selectedAddress = addrs.find(a => a.id === id);
+        }
+
+        function toggleBillingAddress() {
+            sameAsBilling = document.getElementById('sameAsBillingCheck').checked;
+            document.getElementById('billingAddressSection').style.display = sameAsBilling ? 'none' : 'block';
+        }
+
+        function selectPayment(el, type) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            el.querySelector('input').checked = true;
+            paymentType = type;
+            const instSection = document.getElementById('installments');
+            if (type === 'credit-card' || type === 'debit-card') {
+                openModal('cardModal');
+                if (type === 'credit-card') {
+                    instSection.classList.add('show');
+                } else {
+                    instSection.classList.remove('show');
+                    installment = 1;
+                    updateTotal();
+                }
+            } else {
+                cardSaved = false;
+                instSection.classList.remove('show');
+                installment = 1;
+                updateTotal();
+            }
+        }
+
+        function updateTotal() {
+            renderPage();
+        }
+
+        function getGrandTotal() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.currentPrice || item.price) * item.quantity, 0);
+            const shipping = appliedCoupon?.type === 'shipping' ? 0 : deliveryPrice;
+            return subtotal - couponDiscount + shipping;
+        }
+
+        // ✅ KUPON SİSTEMİ
+        function applyCoupon() {
+            const code = document.getElementById('couponInput').value.toUpperCase().trim();
+            if (!code) {
+                alert('Lütfen kupon kodu girin!');
+                return;
+            }
+            
+            const coupon = coupons[code];
+            if (!coupon) {
+                alert('Geçersiz kupon kodu!');
+                return;
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.currentPrice || item.price) * item.quantity, 0);
+            
+            if (subtotal < coupon.minOrder) {
+                alert(`Bu kupon ${coupon.minOrder} TL ve üzeri siparişlerde geçerlidir!`);
+                return;
+            }
+            
+            if (coupon.type === 'percent') {
+                couponDiscount = subtotal * (coupon.value / 100);
+            } else if (coupon.type === 'fixed') {
+                couponDiscount = coupon.value;
+            } else if (coupon.type === 'shipping') {
+                couponDiscount = 0;
+            }
+            
+            appliedCoupon = { code, ...coupon };
+            
+            const successEl = document.getElementById('couponSuccess');
+            successEl.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${code}</strong> kuponu uygulandı! ${coupon.description}`;
+            successEl.classList.add('show');
+            
+            updateTotal();
+        }
+
+        function removeCoupon() {
+            couponDiscount = 0;
+            appliedCoupon = null;
+            document.getElementById('couponSuccess').classList.remove('show');
+            updateTotal();
+        }
+
+        // ✅ SEPET GÜNCELLEME
+        function changeCartQuantity(itemId, newQuantity) {
+            if (newQuantity <= 0) {
+                removeFromCart(itemId);
+                return;
+            }
+            
+            const itemIndex = cart.findIndex(item => item.id === itemId);
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity = newQuantity;
+                localStorage.setItem('modallaCart', JSON.stringify(cart));
+                renderPage();
+            }
+        }
+
+        function removeFromCart(itemId) {
+            if (confirm('Bu ürünü sepetten çıkarmak istediğinize emin misiniz?')) {
+                cart = cart.filter(item => item.id !== itemId);
+                localStorage.setItem('modallaCart', JSON.stringify(cart));
+                if (cart.length === 0) {
+                    window.location.reload();
+                } else {
+                    renderPage();
+                }
+            }
+        }
+
+        // ✅ KAYITLI KARTLAR
+        function loadSavedCards() {
+            const cards = JSON.parse(localStorage.getItem('modallaSavedCards')) || [];
+            if (cards.length > 0) {
+                document.getElementById('savedCardsSection').style.display = 'block';
+                document.getElementById('savedCardsList').innerHTML = cards.map((card, i) => `
+                    <div class="saved-card ${i === 0 ? 'selected' : ''}" onclick="selectSavedCard(${i})">
+                        <input type="radio" name="savedCard" ${i === 0 ? 'checked' : ''}>
+                        <div class="card-icon">${card.brand}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; font-size: 14px;">${card.name}</div>
+                            <div style="font-size: 12px; color: #666;">**** **** **** ${card.last4}</div>
+                        </div>
+                    </div>
+                `).join('');
+                selectedSavedCard = cards[0];
+            }
+        }
+
+        function selectSavedCard(index) {
+            const cards = JSON.parse(localStorage.getItem('modallaSavedCards')) || [];
+            selectedSavedCard = cards[index];
+            document.querySelectorAll('.saved-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.saved-card')[index].classList.add('selected');
+        }
+
+        // ✅ SÖZLEŞME KONTROL
+        function checkContracts() {
+            const kvkkCheck = document.getElementById('kvkkCheck').checked;
+            const salesCheck = document.getElementById('salesCheck').checked;
+            const infoCheck = document.getElementById('infoCheck').checked;
+            
+            if (!kvkkCheck || !salesCheck || !infoCheck) {
+                document.getElementById('contractsWarning').style.display = 'block';
+                
+                // Scroll to contracts
+                document.querySelector('.contracts-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                return false;
+            }
+            
+            document.getElementById('contractsWarning').style.display = 'none';
+            return true;
+        }
+
+        // ✅ SİPARİŞ TAMAMLAMA
+        function checkout() {
+            if (!selectedAddress) { 
+                alert('Lütfen teslimat adresi seçin!'); 
+                return; 
+            }
+            
+            if ((paymentType === 'credit-card' || paymentType === 'debit-card') && !cardSaved && !selectedSavedCard) { 
+                alert('Lütfen kart bilgilerini girin!'); 
+                return; 
+            }
+            
+            // ✅ SÖZLEŞME KONTROLÜ (ÇOK ÖNEMLİ!)
+            if (!checkContracts()) {
+                return;
+            }
+            
+            // 3D Secure simülasyonu
+            if (paymentType === 'credit-card' || paymentType === 'debit-card') {
+                start3DSecure();
+            } else {
+                finalizeOrder();
+            }
+        }
+
+        function processCard() {
+            const name = document.getElementById('cardName').value.trim();
+            const number = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            const expiry = document.getElementById('cardExpiry').value.trim();
+            const cvv = document.getElementById('cardCvv').value.trim();
+            const saveCardCheck = document.getElementById('saveCard').checked;
+            
+            if (!name || !number || !expiry || !cvv) { 
+                alert('Lütfen tüm kart bilgilerini doldurun!'); 
+                return; 
+            }
+            if (number.length !== 16) { 
+                alert('Kart numarası 16 haneli olmalıdır!'); 
+                return; 
+            }
+            if (cvv.length !== 3) { 
+                alert('CVV 3 haneli olmalıdır!'); 
+                return; 
+            }
+            
+            // ✅ KARTI KAYDET
+            if (saveCardCheck) {
+                const cards = JSON.parse(localStorage.getItem('modallaSavedCards')) || [];
+                cards.push({
+                    name: name,
+                    last4: number.slice(-4),
+                    brand: 'VISA',
+                    expiry: expiry
+                });
+                localStorage.setItem('modallaSavedCards', JSON.stringify(cards));
+            }
+            
+            cardSaved = true;
+            closeModal('cardModal');
+        }
+
+        // ✅ 3D SECURE SİMÜLASYONU
+        let secure3DTimer;
+        let secure3DTimeLeft = 120;
+        
+        function start3DSecure() {
+            document.getElementById('secure3dModal').classList.add('show');
+            document.getElementById('secure3dCode').value = '';
+            secure3DTimeLeft = 120;
+            
+            // Demo kod: 123456
+            console.log('🔐 3D Secure Kodu: 123456');
+            
+            // Timer başlat
+            secure3DTimer = setInterval(() => {
+                secure3DTimeLeft--;
+                document.getElementById('secureTimer').textContent = secure3DTimeLeft;
+                
+                if (secure3DTimeLeft <= 0) {
+                    clearInterval(secure3DTimer);
+                    cancel3DSecure();
+                    alert('Doğrulama süresi doldu! Lütfen tekrar deneyin.');
+                }
+            }, 1000);
+        }
+
+        function verify3DSecure() {
+            const code = document.getElementById('secure3dCode').value;
+            
+            // Demo: Herhangi bir 6 haneli kod kabul et
+            if (code.length === 6) {
+                clearInterval(secure3DTimer);
+                document.getElementById('secure3dModal').classList.remove('show');
+                finalizeOrder();
+            } else {
+                alert('Hatalı kod! Demo için herhangi bir 6 haneli kod girin.\n\nÖrnek: 123456');
+            }
+        }
+
+        function cancel3DSecure() {
+            clearInterval(secure3DTimer);
+            document.getElementById('secure3dModal').classList.remove('show');
+        }
+
+        function finalizeOrder() {
+            const orderNum = 'MD' + Date.now();
+            const total = getGrandTotal();
+            
+            const order = { 
+                id: orderNum, 
+                date: new Date().toLocaleDateString('tr-TR'), 
+                status: 'processing', 
+                statusText: 'Hazırlanıyor', 
+                total: total, 
+                items: cart.map(item => ({ 
+                    id: item.id, 
+                    title: item.title || item.name, 
+                    brand: item.brand, 
+                    image: item.image, 
+                    quantity: item.quantity, 
+                    price: item.currentPrice || item.price,
+                    size: item.size || item.selectedSize,
+                    color: item.color || item.selectedColor
+                })), 
+                user: currentUser ? { 
+                    name: currentUser.name, 
+                    email: currentUser.email, 
+                    phone: currentUser.phone 
+                } : { 
+                    name: selectedAddress.name, 
+                    email: 'Misafir', 
+                    phone: selectedAddress.phone 
+                }, 
+                address: selectedAddress,
+                billingAddress: sameAsBilling ? selectedAddress : billingAddress,
+                payment: { 
+                    type: paymentType, 
+                    typeName: paymentType === 'credit-card' ? 'Kredi Kartı' : paymentType === 'debit-card' ? 'Banka Kartı' : 'Kapıda Ödeme', 
+                    installment: installment 
+                }, 
+                delivery: { 
+                    price: deliveryPrice, 
+                    type: deliveryPrice === 0 ? 'Ücretsiz Kargo' : 'Hızlı Kargo',
+                    company: cargoCompany 
+                },
+                coupon: appliedCoupon,
+                discount: couponDiscount,
+                note: orderNote,
+                isGuest: !currentUser, 
+                createdAt: new Date().toISOString() 
+            };
+            
+            const orders = JSON.parse(localStorage.getItem('modallaOrders')) || [];
+            orders.push(order);
+            localStorage.setItem('modallaOrders', JSON.stringify(orders));
+            localStorage.removeItem('modallaCart');
+            
+            if (!currentUser) localStorage.removeItem('modallaGuestAddress');
+            
+            document.getElementById('orderNum').innerHTML = `Sipariş Numarası: <strong>${orderNum}</strong><br>Siparişiniz başarıyla alındı.<br><br><small>Kargo: ${cargoCompany}</small>`;
+            openModal('successModal');
+            setTimeout(() => window.location.href = 'index.html', 3000);
+        }
+
+        function saveAddress() {
+            const title = document.getElementById('addrTitle').value.trim();
+            const name = document.getElementById('addrName').value.trim();
+            const phone = document.getElementById('addrPhone').value.trim();
+            const city = document.getElementById('addrCity').value.trim();
+            const district = document.getElementById('addrDistrict').value.trim();
+            const text = document.getElementById('addrText').value.trim();
+            
+            if (!title || !name || !phone || !city || !district || !text) { 
+                alert('Lütfen tüm alanları doldurun!'); 
+                return; 
+            }
+            
+            const addr = { id: Date.now(), title, name, phone, city, district, text, isDefault: true };
+            localStorage.setItem('modallaGuestAddress', JSON.stringify(addr));
+            selectedAddress = addr;
+            closeModal('addressModal');
+            renderPage();
+        }
+
+        function openModal(id) {
+            if (id === 'addressModal') {
+                const addr = JSON.parse(localStorage.getItem('modallaGuestAddress'));
+                if (addr) {
+                    document.getElementById('addrTitle').value = addr.title || '';
+                    document.getElementById('addrName').value = addr.name || '';
+                    document.getElementById('addrPhone').value = addr.phone || '';
+                    document.getElementById('addrCity').value = addr.city || '';
+                    document.getElementById('addrDistrict').value = addr.district || '';
+                    document.getElementById('addrText').value = addr.text || '';
+                }
+            }
+            document.getElementById(id).classList.add('show');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function setupCardFormatting() {
+            setTimeout(() => {
+                const cardNum = document.getElementById('cardNumber');
+                if (cardNum) {
+                    cardNum.addEventListener('input', function(e) {
+                        let val = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+                        e.target.value = val.match(/.{1,4}/g)?.join(' ') || val;
+                    });
+                }
+                const cardExp = document.getElementById('cardExpiry');
+                if (cardExp) {
+                    cardExp.addEventListener('input', function(e) {
+                        let val = e.target.value.replace(/\D/g, '');
+                        if (val.length >= 2) val = val.substring(0, 2) + '/' + val.substring(2, 4);
+                        e.target.value = val;
+                    });
+                }
+                const cardCvv = document.getElementById('cardCvv');
+                if (cardCvv) {
+                    cardCvv.addEventListener('input', function(e) {
+                        e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
+                    });
+                }
+            }, 100);
+        }
+
+        // ✅ Backend'e sipariş gönderme (gerçek bağlantı)
+async function finalizeOrder() {
+  const orderData = {
+    userId: currentUser ? currentUser._id : null,
+    products: cart.map(item => ({
+      productId: item.id,
+      name: item.title || item.name,
+      price: item.currentPrice || item.price,
+      quantity: item.quantity
+    })),
+    totalAmount: getGrandTotal(),
+    address: selectedAddress ? selectedAddress.text : "Adres bulunamadı",
+    paymentType: paymentType
+  };
+
+  try {
+    const res = await fetch("http://localhost:3000/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(orderData)
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      localStorage.removeItem('modallaCart');
+      localStorage.removeItem('modallaGuestAddress');
+      document.getElementById('orderNum').innerHTML =
+        `Sipariş No: <strong>${data.order._id}</strong><br>` +
+        `Toplam: ${data.order.totalAmount}₺`;
+      openModal('successModal');
+      setTimeout(() => window.location.href = 'index.html', 3000);
+    } else {
+      alert("❌ Sipariş oluşturulamadı: " + (data.message || 'Bilinmeyen hata'));
+    }
+  } catch (err) {
+    console.error("💥 Backend hatası:", err);
+    alert("Sunucu bağlantısı başarısız oldu!");
+  }
+}
+
+    </script>
+
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const container = document.getElementById("order-summary");
+
+    if (cart.length === 0) {
+      container.innerHTML = "<p>Sepetiniz boş.</p>";
+      return;
+    }
+
+    let total = 0;
+    cart.forEach(item => {
+      container.innerHTML += `
+        <div style="border-bottom:1px solid #ddd;padding:10px;">
+          <strong>${item.title}</strong> - ${item.price}₺ x ${item.quantity}
+        </div>
+      `;
+      total += item.price * item.quantity;
+    });
+
+    container.innerHTML += `
+      <h3>Toplam: ${total.toFixed(2)}₺</h3>
+      <button id="completeOrder">Siparişi Tamamla</button>
+    `;
+  });
+  
+  <div id="order-summary"></div>
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outlet | TRB WEAR</title>
+  <style>
+    /* Global Reset & Temel Stiller */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    ul {
+      list-style: none;
+    }
+    
+    /* Navbar */
+    header {
+      background-color: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 20px 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar .logo {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+    }
+    .navbar nav ul {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .navbar nav ul li a {
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+    .navbar nav ul li a:hover {
+      color: #007BFF;
+    }
+    
+    /* Banner Bölümü */
+    .banner {
+      position: relative;
+      height: 350px;
+      background: url('outlet-banner.jpg') no-repeat center center/cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 30px;
+    }
+    .banner::before {
+      content: "";
+      position: absolute;
+      top: 0; 
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .banner-content {
+      position: relative;
+      z-index: 1;
+      padding: 0 20px;
+    }
+    .banner h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    .banner p {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .btn-custom {
+      background: #007BFF;
+      color: #fff;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-size: 16px;
+    }
+    .btn-custom:hover {
+      background: #0056b3;
+    }
+    
+    /* Bölüm Başlığı */
+    .section-title {
+      text-align: center;
+      margin: 20px 0 30px;
+      font-size: 32px;
+      font-weight: 500;
+      color: #333;
+    }
+    
+    /* Ürünler Grid Bölümü */
+    .products {
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+    .product-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .product-info h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    .price {
+      font-size: 18px;
+      color: #007BFF;
+      margin-bottom: 10px;
+    }
+    .price span {
+      text-decoration: line-through;
+      color: #999;
+      margin-left: 5px;
+      font-size: 16px;
+    }
+    .product-info button {
+      background: #007BFF;
+      color: #fff;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-size: 16px;
+    }
+    .product-info button:hover {
+      background: #0056b3;
+    }
+    
+    /* Footer */
+    footer {
+      background: #333;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+    
+    /* Responsive Ayarlar */
+    @media (max-width: 768px) {
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .banner h1 {
+        font-size: 36px;
+      }
+    }
+    @media (max-width: 480px) {
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header>
+    <div class="container navbar">
+      <div class="logo"><strong>TRB WEAR</strong></div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Ana Sayfa</a></li>
+          <li><a href="#">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner -->
+  <section class="banner">
+    <div class="banner-content">
+      <h1>Outlet Fırsatları</h1>
+      <p>Büyük indirimler, favori ürünlerde şimdi fırsat zamanı!</p>
+      <button class="btn-custom" onclick="scrollToProducts()">Ürünlere Göz At</button>
+    </div>
+  </section>
+
+  <!-- Bölüm Başlığı -->
+  <div class="section-title">Outlet Ürünleri</div>
+
+  <!-- Ürünler Bölümü -->
+  <section class="products" id="productsSection">
+    <!-- Örnek Ürün Kartları -->
+    <div class="product-card">
+      <img src="outlet1.jpg" alt="Outlet Ürün 1">
+      <div class="product-info">
+        <h3>İndirimli Gömlek</h3>
+        <p class="price">₺149 <span>₺249</span></p>
+        <button onclick="addToCart('İndirimli Gömlek')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card">
+      <img src="outlet2.jpg" alt="Outlet Ürün 2">
+      <div class="product-info">
+        <h3>İndirimli Pantolon</h3>
+        <p class="price">₺199 <span>₺349</span></p>
+        <button onclick="addToCart('İndirimli Pantolon')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card">
+      <img src="outlet3.jpg" alt="Outlet Ürün 3">
+      <div class="product-info">
+        <h3>İndirimli Ceket</h3>
+        <p class="price">₺299 <span>₺499</span></p>
+        <button onclick="addToCart('İndirimli Ceket')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card">
+      <img src="outlet4.jpg" alt="Outlet Ürün 4">
+      <div class="product-info">
+        <h3>İndirimli Mont</h3>
+        <p class="price">₺349 <span>₺699</span></p>
+        <button onclick="addToCart('İndirimli Mont')">Sepete Ekle</button>
+      </div>
+    </div>
+    <!-- İhtiyaca göre ek ürün kartı ekleyebilirsiniz -->
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 TRB WEAR. Tüm hakları saklıdır.</p>
+  </footer>
+
+  <!-- JavaScript Fonksiyonları -->
+  <script>
+    function addToCart(productName) {
+      alert(productName + " sepete eklendi!");
+    }
+    function scrollToProducts() {
+      document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

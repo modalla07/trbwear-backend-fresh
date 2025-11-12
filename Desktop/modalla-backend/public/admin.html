@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modalla Admin Panel</title>
+
+  <!-- 🎨 Gömülü CSS -->
+  <style>
+    :root {
+      --bg: #f6f6f6;
+      --card: #fff;
+      --text: #222;
+      --muted: #666;
+      --accent: #ff6600;
+      --danger: #d9534f;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tabs button {
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .tabs button:hover {
+      background: #fafafa;
+    }
+
+    .tabs button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .tab {
+      display: none;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      padding: 16px;
+      margin-bottom: 16px;
+      transition: 0.3s;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button[style*="background:#d9534f"] {
+      background: var(--danger) !important;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .table th, .table td {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+
+    .loading {
+      color: var(--muted);
+      font-size: 15px;
+      padding: 10px;
+    }
+
+    .hidden { display: none; }
+
+    .msg { margin-left: 8px; color: var(--muted); }
+
+    .error { color: #b00020; margin-top: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--accent);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transition: opacity 0.4s, transform 0.4s;
+      transform: translateY(20px);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 0 10px; }
+      .tabs { flex-direction: column; }
+      .grid { grid-template-columns: 1fr; }
+      .table th, .table td {
+        font-size: 13px;
+        padding: 8px;
+      }
+      button { width: 100%; margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🛠️ Modalla Admin Panel</h1>
+    <nav class="tabs">
+      <button data-tab="products" class="active">Ürünler</button>
+      <button data-tab="orders">Siparişler</button>
+      <button data-tab="users">Kullanıcılar</button>
+      <button onclick="logout()" style="margin-left:auto;background:#d9534f;">Çıkış</button>
+    </nav>
+
+    <!-- ÜRÜNLER -->
+    <section id="products" class="tab active">
+      <div class="card">
+        <h2>Ürün Ekle</h2>
+        <form id="productForm">
+          <div class="grid">
+            <input name="title" placeholder="Başlık" required />
+            <input name="price" type="number" step="0.01" placeholder="Fiyat" required />
+            <input name="imageUrl" placeholder="Resim URL" />
+            <input name="category" placeholder="Kategori" />
+            <input name="stock" type="number" placeholder="Stok" />
+          </div>
+          <textarea name="description" placeholder="Açıklama"></textarea>
+          <button type="submit">Kaydet</button>
+          <span id="productMsg" class="msg"></span>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Ürün Listesi</h2>
+        <div id="productsLoading" class="loading">Yükleniyor...</div>
+        <table id="productsTable" class="table hidden">
+          <thead>
+            <tr>
+              <th>Başlık</th>
+              <th>Fiyat</th>
+              <th>Stok</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="productsError" class="error hidden"></div>
+      </div>
+    </section>
+
+    <!-- SİPARİŞLER -->
+    <section id="orders" class="tab">
+      <div class="card">
+        <h2>Siparişler</h2>
+        <div id="ordersLoading" class="loading">Yükleniyor...</div>
+        <table id="ordersTable" class="table hidden">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Kullanıcı</th>
+              <th>Toplam</th>
+              <th>Durum</th>
+              <th>Tarih</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="ordersError" class="error hidden"></div>
+      </div>
+    </section>
+
+    <!-- KULLANICILAR -->
+    <section id="users" class="tab">
+      <div class="card">
+        <h2>Kullanıcılar</h2>
+        <div id="usersLoading" class="loading">Yükleniyor...</div>
+        <table id="usersTable" class="table hidden">
+          <thead>
+            <tr>
+              <th>İsim</th>
+              <th>E-posta</th>
+              <th>Rol</th>
+              <th>Oluşturma</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div id="usersError" class="error hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // 🔐 Giriş kontrolü
+    if (!localStorage.getItem('modallaAdmin')) {
+      window.location.href = 'admin-login.html';
+    }
+  </script>
+  <script src="admin.js"></script>
+</body>
+</html>

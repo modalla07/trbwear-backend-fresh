@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markalar | TRB WEAR</title>
+  <style>
+    /* Global Reset & Temel Stiller */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    ul {
+      list-style: none;
+    }
+    
+    /* Navbar */
+    header {
+      background-color: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 20px 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar .logo {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+    }
+    .navbar nav ul {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .navbar nav ul li a {
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+    .navbar nav ul li a:hover {
+      color: #007BFF;
+    }
+    
+    /* Banner Bölümü */
+    .banner {
+      position: relative;
+      height: 350px;
+      background: url('markalar-banner.jpg') no-repeat center center/cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 30px;
+    }
+    .banner::before {
+      content: "";
+      position: absolute;
+      top: 0; 
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .banner-content {
+      position: relative;
+      z-index: 1;
+      padding: 0 20px;
+    }
+    .banner h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    .banner p {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .btn-custom {
+      background: #007BFF;
+      color: #fff;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-size: 16px;
+    }
+    .btn-custom:hover {
+      background: #0056b3;
+    }
+    
+    /* Bölüm Başlığı */
+    .section-title {
+      text-align: center;
+      margin: 20px 0 30px;
+      font-size: 32px;
+      font-weight: 500;
+      color: #333;
+    }
+    
+    /* Markalar Grid Bölümü */
+    .brands {
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .brand-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+      text-align: center;
+      padding: 20px;
+    }
+    .brand-card:hover {
+      transform: translateY(-5px);
+    }
+    .brand-card img {
+      width: 100%;
+      height: auto;
+      max-height: 120px;
+      object-fit: contain;
+      margin-bottom: 15px;
+    }
+    .brand-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    .brand-card button {
+      background: #007BFF;
+      color: #fff;
+      padding: 8px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-size: 14px;
+    }
+    .brand-card button:hover {
+      background: #0056b3;
+    }
+    
+    /* Footer */
+    footer {
+      background: #333;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+    
+    /* Responsive Ayarlar */
+    @media (max-width: 768px) {
+      .brands {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .banner h1 {
+        font-size: 36px;
+      }
+    }
+    @media (max-width: 480px) {
+      .brands {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header>
+    <div class="container navbar">
+      <div class="logo"><strong>TRB WEAR</strong></div>
+      <nav>
+        <ul>
+          <li><a href="index.html">Ana Sayfa</a></li>
+          <li><a href="#">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner -->
+  <section class="banner">
+    <div class="banner-content">
+      <h1>Markalar</h1>
+      <p>Favori markalarımızla stilinizi tamamlayın</p>
+      <button class="btn-custom" onclick="scrollToBrands()">Markaları İncele</button>
+    </div>
+  </section>
+
+  <!-- Bölüm Başlığı -->
+  <div class="section-title">Markalar</div>
+  
+  <!-- Markalar Bölümü -->
+  <section class="brands" id="brandsSection">
+    <!-- Örnek Marka Kartları -->
+    <div class="brand-card">
+      <img src="brand1.jpg" alt="Marka 1">
+      <h3>Marka 1</h3>
+      <button onclick="viewBrand('Marka 1')">Markayı İncele</button>
+    </div>
+    <div class="brand-card">
+      <img src="brand2.jpg" alt="Marka 2">
+      <h3>Marka 2</h3>
+      <button onclick="viewBrand('Marka 2')">Markayı İncele</button>
+    </div>
+    <div class="brand-card">
+      <img src="brand3.jpg" alt="Marka 3">
+      <h3>Marka 3</h3>
+      <button onclick="viewBrand('Marka 3')">Markayı İncele</button>
+    </div>
+    <div class="brand-card">
+      <img src="brand4.jpg" alt="Marka 4">
+      <h3>Marka 4</h3>
+      <button onclick="viewBrand('Marka 4')">Markayı İncele</button>
+    </div>
+    <div class="brand-card">
+      <img src="brand5.jpg" alt="Marka 5">
+      <h3>Marka 5</h3>
+      <button onclick="viewBrand('Marka 5')">Markayı İncele</button>
+    </div>
+    <div class="brand-card">
+      <img src="brand6.jpg" alt="Marka 6">
+      <h3>Marka 6</h3>
+      <button onclick="viewBrand('Marka 6')">Markayı İncele</button>
+    </div>
+    <!-- İhtiyaca göre daha fazla marka kartı ekleyebilirsiniz -->
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 TRB WEAR. Tüm hakları saklıdır.</p>
+  </footer>
+
+  <!-- JavaScript Fonksiyonları -->
+  <script>
+    function viewBrand(brandName) {
+      alert(brandName + " detayları burada gösterilebilir.");
+    }
+    function scrollToBrands() {
+      document.getElementById('brandsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

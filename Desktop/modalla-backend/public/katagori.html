@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="HandheldFriendly" content="true" />
+    <title>Kategoriler - Modalla</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: #fff;
+            padding: 12px 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            padding: 8px;
+        }
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            color: #333;
+        }
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+        .header-icons i {
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+            padding: 8px;
+        }
+
+        /* Sayfa Başlığı */
+        .page-title {
+            text-align: center;
+            padding: 20px 15px;
+            background: #fff;
+            margin-bottom: 10px;
+        }
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .page-title p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Arama Kutusu */
+        .search-section {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .search-wrapper {
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border-radius: 25px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            outline: none;
+            background: #f8f8f8;
+        }
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Kategori Bölümleri */
+        .category-section {
+            background: #fff;
+            margin-bottom: 10px;
+            padding: 20px 15px 15px 15px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 10px;
+        }
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 20px;
+            background: #ff7b00;
+            border-radius: 2px;
+        }
+
+        /* Kategori Kartları */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .category-card {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 15px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.2s;
+            border: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 100px;
+            justify-content: center;
+        }
+        .category-card:hover {
+            background: #ff7b00;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 123, 0, 0.2);
+        }
+        .category-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #ff7b00;
+            transition: color 0.2s;
+        }
+        .category-card:hover .category-icon {
+            color: white;
+        }
+        .category-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .category-count {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Büyük Kategori Kartları */
+        .category-grid-large {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        .category-card-large {
+            background: linear-gradient(135deg, #ff7b00, #e66a00);
+            border-radius: 15px;
+            padding: 20px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .category-card-large:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        .category-card-large::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            transform: translateX(50px);
+        }
+        .category-large-content {
+            flex: 1;
+        }
+        .category-large-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .category-large-desc {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .category-large-icon {
+            font-size: 30px;
+            opacity: 0.3;
+            margin-left: 15px;
+        }
+
+        /* Özel Kategoriler */
+        .special-categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .special-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.2s;
+            border: 2px solid #eee;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .special-card.sale {
+            border-color: #ff4444;
+            background: linear-gradient(135deg, #ff4444, #ff6666);
+            color: white;
+        }
+        .special-card.new {
+            border-color: #22c55e;
+            background: linear-gradient(135deg, #22c55e, #4ade80);
+            color: white;
+        }
+        .special-card.trending {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+        .special-card i {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: white;
+            border-top: 1px solid #ddd;
+            padding: 6px 0;
+            z-index: 2500;
+        }
+        .bottom-nav a {
+            text-decoration: none;
+            color: #333;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .bottom-nav a img {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+        .bottom-nav a.active {
+            color: #ff6000;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .category-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .special-categories {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            .header-title {
+                font-size: 20px;
+            }
+            .page-title h1 {
+                font-size: 28px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .category-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            body {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <button class="back-btn" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="header-title">Kategoriler</div>
+        <div class="header-icons">
+            <i class="fas fa-search" onclick="focusSearch()"></i>
+            <a href="sepet.html" style="color: #333;"><i class="fas fa-shopping-cart"></i></a>
+        </div>
+    </div>
+
+    <!-- Arama Kutusu -->
+    <div class="search-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Kategori ara..." oninput="filterCategories()">
+        </div>
+    </div>
+
+    <!-- Özel Kategoriler -->
+    <div class="category-section">
+        <div class="section-title">Öne Çıkan Fırsatlar</div>
+        <div class="special-categories">
+            <a href="indirim.html" class="special-card sale">
+                <i class="fas fa-percent"></i>
+                <span>İndirim</span>
+            </a>
+            <a href="yeni.html" class="special-card new">
+                <i class="fas fa-star"></i>
+                <span>Yeni Ürünler</span>
+            </a>
+            <a href="trend.html" class="special-card trending">
+                <i class="fas fa-fire"></i>
+                <span>Trend</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Ürün Kategorileri -->
+    <div class="category-section">
+        <div class="section-title">Ürün Kategorileri</div>
+        <div class="category-grid" id="categoryGrid">
+            <a href="tshirt.html" class="category-card" data-category="tshirt tişört">
+                <i class="fas fa-tshirt category-icon"></i>
+                <div class="category-name">T-Shirt & Tişört</div>
+                <div class="category-count">150+ ürün</div>
+            </a>
+            
+            <a href="pantolon.html" class="category-card" data-category="pantolon">
+                <i class="fas fa-user-tie category-icon"></i>
+                <div class="category-name">Pantolon</div>
+                <div class="category-count">200+ ürün</div>
+            </a>
+            
+            <a href="elbise.html" class="category-card" data-category="elbise">
+                <i class="fas fa-female category-icon"></i>
+                <div class="category-name">Elbise</div>
+                <div class="category-count">180+ ürün</div>
+            </a>
+            
+            <a href="ayakkabi.html" class="category-card" data-category="ayakkabı">
+                <i class="fas fa-shoe-prints category-icon"></i>
+                <div class="category-name">Ayakkabı</div>
+                <div class="category-count">300+ ürün</div>
+            </a>
+            
+            <a href="ceket.html" class="category-card" data-category="ceket mont">
+                <i class="fas fa-jacket category-icon"></i>
+                <div class="category-name">Ceket & Mont</div>
+                <div class="category-count">120+ ürün</div>
+            </a>
+            
+            <a href="aksesuar.html" class="category-card" data-category="aksesuar">
+                <i class="fas fa-gem category-icon"></i>
+                <div class="category-name">Aksesuar</div>
+                <div class="category-count">250+ ürün</div>
+            </a>
+            
+            <a href="canta.html" class="category-card" data-category="çanta">
+                <i class="fas fa-shopping-bag category-icon"></i>
+                <div class="category-name">Çanta</div>
+                <div class="category-count">100+ ürün</div>
+            </a>
+            
+            <a href="ic-giyim.html" class="category-card" data-category="iç giyim">
+                <i class="fas fa-heart category-icon"></i>
+                <div class="category-name">İç Giyim</div>
+                <div class="category-count">80+ ürün</div>
+            </a>
+            
+            <a href="spor.html" class="category-card" data-category="spor">
+                <i class="fas fa-running category-icon"></i>
+                <div class="category-name">Spor</div>
+                <div class="category-count">140+ ürün</div>
+            </a>
+            
+            <a href="gomlek.html" class="category-card" data-category="gömlek">
+                <i class="fas fa-user-tie category-icon"></i>
+                <div class="category-name">Gömlek</div>
+                <div class="category-count">90+ ürün</div>
+            </a>
+            
+            <a href="etek.html" class="category-card" data-category="etek">
+                <i class="fas fa-female category-icon"></i>
+                <div class="category-name">Etek</div>
+                <div class="category-count">70+ ürün</div>
+            </a>
+            
+            <a href="pijama.html" class="category-card" data-category="pijama">
+                <i class="fas fa-bed category-icon"></i>
+                <div class="category-name">Pijama</div>
+                <div class="category-count">60+ ürün</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Yaş Kategorileri -->
+    <div class="category-section">
+        <div class="section-title">Yaş Grupları</div>
+        <div class="category-grid">
+            <a href="bebek.html" class="category-card" data-category="bebek">
+                <i class="fas fa-baby category-icon"></i>
+                <div class="category-name">Bebek (0-2 yaş)</div>
+                <div class="category-count">50+ ürün</div>
+            </a>
+            
+            <a href="cocuk.html" class="category-card" data-category="çocuk">
+                <i class="fas fa-child category-icon"></i>
+                <div class="category-name">Çocuk (3-8 yaş)</div>
+                <div class="category-count">80+ ürün</div>
+            </a>
+            
+            <a href="genc.html" class="category-card" data-category="genç">
+                <i class="fas fa-user-friends category-icon"></i>
+                <div class="category-name">Genç (9-14 yaş)</div>
+                <div class="category-count">60+ ürün</div>
+            </a>
+            
+            <a href="yetiskin.html" class="category-card" data-category="yetişkin">
+                <i class="fas fa-users category-icon"></i>
+                <div class="category-name">Yetişkin</div>
+                <div class="category-count">500+ ürün</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Marka Kategorileri -->
+    <div class="category-section">
+        <div class="section-title">Popüler Markalar</div>
+        <div class="category-grid">
+            <a href="marka/nike.html" class="category-card" data-category="nike">
+                <i class="fas fa-trademark category-icon"></i>
+                <div class="category-name">Nike</div>
+                <div class="category-count">40+ ürün</div>
+            </a>
+            
+            <a href="marka/adidas.html" class="category-card" data-category="adidas">
+                <i class="fas fa-trademark category-icon"></i>
+                <div class="category-name">Adidas</div>
+                <div class="category-count">35+ ürün</div>
+            </a>
+            
+            <a href="marka/zara.html" class="category-card" data-category="zara">
+                <i class="fas fa-trademark category-icon"></i>
+                <div class="category-name">Zara</div>
+                <div class="category-count">60+ ürün</div>
+            </a>
+            
+            <a href="marka/hm.html" class="category-card" data-category="h&m">
+                <i class="fas fa-trademark category-icon"></i>
+                <div class="category-name">H&M</div>
+                <div class="category-count">45+ ürün</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="index.html">
+            <img src="home.png" alt="Ana Sayfa">
+            Ana Sayfa
+        </a>
+        <a href="kategoriler.html" class="active">
+            <img src="kategori.png" alt="Kategoriler">
+            Kategoriler
+        </a>
+        <a href="#">
+            <img src="like.png" alt="Favorilerim">
+            Favorilerim
+        </a>
+        <a href="sepet.html">
+            <img src="cart.png" alt="Sepetim">
+            Sepetim
+        </a>
+        <a href="#">
+            <img src="profile.png" alt="Hesabım">
+            Hesabım
+        </a>
+    </div>
+
+    <script>
+        // Kategori arama fonksiyonu
+        function filterCategories() {
+            const searchInput = document.getElementById('searchInput');
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const categoryCards = document.querySelectorAll('.category-card, .category-card-large');
+            
+            categoryCards.forEach(card => {
+                const categoryData = card.getAttribute('data-category') || '';
+                const categoryName = card.querySelector('.category-name, .category-large-name');
+                const cardText = categoryName ? categoryName.textContent.toLowerCase() : '';
+                
+                const isMatch = cardText.includes(searchTerm) || 
+                               categoryData.toLowerCase().includes(searchTerm);
+                
+                if (searchTerm === '' || isMatch) {
+                    card.style.display = '';
+                    card.style.opacity = '1';
+                } else {
+                    card.style.display = 'none';
+                    card.style.opacity = '0.5';
+                }
+            });
+            
+            // Bölümleri gizle/göster
+            const sections = document.querySelectorAll('.category-section');
+            sections.forEach(section => {
+                const visibleCards = section.querySelectorAll('.category-card:not([style*="display: none"]), .category-card-large:not([style*="display: none"])');
+                if (searchTerm !== '' && visibleCards.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = '';
+                }
+            });
+        }
+        
+        // Arama kutusuna odaklan
+        function focusSearch() {
+            document.getElementById('searchInput').focus();
+        }
+        
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Kategoriler sayfası yüklendi');
+            
+            // Kategori kartlarına hover efekti
+            const cards = document.querySelectorAll('.category-card, .category-card-large');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

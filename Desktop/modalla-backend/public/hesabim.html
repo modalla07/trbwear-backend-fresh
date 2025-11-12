@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesabım | Modalla</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+            --border-color: #e5e5e5;
+            --shadow: rgba(0,0,0,0.06);
+            --accent: #ff7b00;
+            --accent-dark: #e66d00;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #aaa;
+            --border-color: #2a2a2a;
+            --shadow: rgba(0,0,0,0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.3s, color 0.3s;
+            padding-bottom: 80px;
+        }
+        
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px var(--shadow);
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .back-btn:hover {
+            background: var(--bg-primary);
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 10px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--bg-primary);
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            padding: 32px 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 36px;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+        
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .profile-email {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-secondary);
+            padding: 8px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .tab:hover:not(.active) {
+            background: var(--bg-primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 123, 0, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+        
+        .order-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+        
+        .order-card:hover {
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .order-number {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .order-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .order-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .status-completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .status-shipped {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        
+        .status-processing {
+            background: rgba(251, 191, 36, 0.1);
+            color: #f59e0b;
+        }
+        
+        .order-items {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .order-item-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+        
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .order-total {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-small:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .address-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 2px solid var(--border-color);
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .address-card.default {
+            border-color: var(--accent);
+        }
+        
+        .address-card:hover {
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .address-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        
+        .address-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .address-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .address-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .empty-text {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from { transform: scale(0.9) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .form-checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-200px);
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            z-index: 10000;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 700;
+            font-size: 15px;
+            min-width: 280px;
+            text-align: center;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                overflow-x: auto;
+            }
+            
+            .tab {
+                flex: 0 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="window.location.href='index.html'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="header-title">Hesabım</div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
+    
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="profile-name" id="profile-name">Kullanıcı</div>
+        <div class="profile-email" id="profile-email">kullanici@email.com</div>
+    </div>
+    
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('profile')">
+                <i class="fas fa-user"></i> Bilgilerim
+            </button>
+            <button class="tab" onclick="switchTab('orders')">
+                <i class="fas fa-shopping-bag"></i> Siparişlerim
+            </button>
+            <button class="tab" onclick="switchTab('addresses')">
+                <i class="fas fa-map-marker-alt"></i> Adreslerim
+            </button>
+        </div>
+        
+        <div id="profile-tab" class="tab-content active">
+            <div class="section">
+                <div class="section-title">Kişisel Bilgiler</div>
+                <div class="info-row">
+                    <span class="info-label">Ad Soyad</span>
+                    <span class="info-value" id="info-name">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">E-posta</span>
+                    <span class="info-value" id="info-email">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Telefon</span>
+                    <span class="info-value" id="info-phone">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Üyelik Tarihi</span>
+                    <span class="info-value" id="info-date">-</span>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="openEditProfileModal()">
+                <i class="fas fa-edit"></i> Bilgilerimi Düzenle
+            </button>
+            
+            <div style="height: 16px;"></div>
+            
+            <button class="btn btn-danger" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Çıkış Yap
+            </button>
+        </div>
+        
+        <div id="orders-tab" class="tab-content">
+            <div id="orders-container"></div>
+        </div>
+        
+        <div id="addresses-tab" class="tab-content">
+            <div id="addresses-container"></div>
+            <button class="btn" onclick="openAddAddressModal()">
+                <i class="fas fa-plus"></i> Yeni Adres Ekle
+            </button>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="edit-profile-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Bilgilerimi Düzenle</div>
+                <button class="modal-close" onclick="closeModal('edit-profile-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" class="form-input" id="edit-name" placeholder="Ad Soyad">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">E-posta</label>
+                    <input type="email" class="form-input" id="edit-email" placeholder="E-posta">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telefon</label>
+                    <input type="tel" class="form-input" id="edit-phone" placeholder="Telefon">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('edit-profile-modal')">İptal</button>
+                <button class="btn" style="flex: 1;" onclick="saveProfile()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="add-address-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Yeni Adres Ekle</div>
+                <button class="modal-close" onclick="closeModal('add-address-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Adres Başlığı</label>
+                    <input type="text" class="form-input" id="address-title" placeholder="Örn: Ev, İş">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" class="form-input" id="address-name" placeholder="Ad Soyad">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telefon</label>
+                    <input type="tel" class="form-input" id="address-phone" placeholder="Telefon">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Şehir</label>
+                    <input type="text" class="form-input" id="address-city" placeholder="Şehir">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">İlçe</label>
+                    <input type="text" class="form-input" id="address-district" placeholder="İlçe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Adres</label>
+                    <textarea class="form-textarea" id="address-text" placeholder="Mahalle, sokak, bina no, daire no..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-checkbox">
+                        <input type="checkbox" id="address-default">
+                        <span>Varsayılan adres olarak ayarla</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" style="flex: 1;" onclick="closeModal('add-address-modal')">İptal</button>
+                <button class="btn" style="flex: 1;" onclick="saveAddress()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        class ThemeManager {
+            constructor() {
+                this.themeToggle = document.getElementById('theme-toggle');
+                this.init();
+            }
+            
+            init() {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                this.setTheme(savedTheme);
+                this.themeToggle.addEventListener('click', () => this.toggleTheme());
+            }
+            
+            setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                const icon = this.themeToggle.querySelector('i');
+                if (theme === 'dark') {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+                localStorage.setItem('theme', theme);
+            }
+            
+            toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                this.setTheme(newTheme);
+            }
+        }
+        
+        class AccountManager {
+            constructor() {
+                this.profile = JSON.parse(localStorage.getItem('modallaProfile')) || this.getDefaultProfile();
+                this.orders = JSON.parse(localStorage.getItem('modallaOrders')) || this.getDemoOrders();
+                this.addresses = JSON.parse(localStorage.getItem('modallaAddresses')) || [];
+            }
+            
+            getDefaultProfile() {
+                return {
+                    name: 'Modalla Kullanıcısı',
+                    email: 'kullanici@modalla.com',
+                    phone: '+90 555 000 00 00',
+                    memberSince: new Date().toISOString()
+                };
+            }
+            
+            getDemoOrders() {
+                return [
+                    {
+                        id: '2024-001',
+                        date: '15 Mart 2024',
+                        status: 'completed',
+                        statusText: 'Teslim Edildi',
+                        total: 459.98,
+                        items: [
+                            { image: 'beyaaaz.jpg' },
+                            { image: 'trb.jpg' }
+                        ]
+                    },
+                    {
+                        id: '2024-002',
+                        date: '20 Mart 2024',
+                        status: 'shipped',
+                        statusText: 'Kargoda',
+                        total: 299.99,
+                        items: [
+                            { image: 'beyaaaz.jpg' }
+                        ]
+                    }
+                ];
+            }
+            
+            saveProfile(data) {
+                this.profile = { ...this.profile, ...data };
+                localStorage.setItem('modallaProfile', JSON.stringify(this.profile));
+                localStorage.setItem('modallaCurrentUser', JSON.stringify(this.profile));
+            }
+            
+            saveAddress(address) {
+                address.id = Date.now();
+                if (address.isDefault) {
+                    this.addresses.forEach(addr => addr.isDefault = false);
+                }
+                this.addresses.push(address);
+                localStorage.setItem('modallaAddresses', JSON.stringify(this.addresses));
+            }
+            
+            deleteAddress(id) {
+                this.addresses = this.addresses.filter(addr => addr.id !== id);
+                localStorage.setItem('modallaAddresses', JSON.stringify(this.addresses));
+            }
+            
+            setDefaultAddress(id) {
+                this.addresses.forEach(addr => {
+                    addr.isDefault = addr.id === id;
+                });
+                localStorage.setItem('modallaAddresses', JSON.stringify(this.addresses));
+            }
+        }
+        
+        const accountManager = new AccountManager();
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            if (tabName === 'orders') loadOrders();
+            if (tabName === 'addresses') loadAddresses();
+        }
+        
+        function loadProfile() {
+            const profile = accountManager.profile;
+            
+            document.getElementById('profile-name').textContent = profile.name;
+            document.getElementById('profile-email').textContent = profile.email;
+            document.getElementById('info-name').textContent = profile.name;
+            document.getElementById('info-email').textContent = profile.email;
+            document.getElementById('info-phone').textContent = profile.phone;
+            document.getElementById('info-date').textContent = new Date(profile.memberSince).toLocaleDateString('tr-TR');
+        }
+        
+        function loadOrders() {
+            const container = document.getElementById('orders-container');
+            const orders = accountManager.orders;
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-shopping-bag"></i></div>
+                        <div class="empty-title">Henüz Siparişiniz Yok</div>
+                        <div class="empty-text">İlk siparişinizi vermek için ürünlere göz atın</div>
+                        <button class="btn" onclick="window.location.href='index.html'">
+                            Alışverişe Başla
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-number">Sipariş #${order.id}</div>
+                            <div class="order-date">${order.date}</div>
+                        </div>
+                        <span class="order-status status-${order.status}">${order.statusText}</span>
+                    </div>
+                    <div class="order-items">
+                        ${order.items.map(item => `
+                            <img src="${item.image}" class="order-item-image" alt="Ürün">
+                        `).join('')}</div>
+                    <div class="order-footer">
+                        <div class="order-total">₺${order.total.toFixed(2)}</div>
+                        <div class="order-actions">
+                            <button class="btn-small" onclick="viewOrderDetails('${order.id}')">Detaylar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function loadAddresses() {
+            const container = document.getElementById('addresses-container');
+            const addresses = accountManager.addresses;
+            
+            if (addresses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="empty-title">Kayıtlı Adresiniz Yok</div>
+                        <div class="empty-text">Hızlı teslimat için adres ekleyin</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = addresses.map(address => `
+                <div class="address-card ${address.isDefault ? 'default' : ''}">
+                    ${address.isDefault ? '<div class="address-badge">Varsayılan</div>' : ''}
+                    <div class="address-title">${address.title}</div>
+                    <div class="address-text">
+                        <strong>${address.name}</strong><br>
+                        ${address.text}<br>
+                        ${address.district} / ${address.city}<br>
+                        Tel: ${address.phone}
+                    </div>
+                    <div class="address-actions">
+                        ${!address.isDefault ? `<button class="btn-small" onclick="setDefaultAddress(${address.id})">Varsayılan Yap</button>` : ''}
+                        <button class="btn-small" onclick="deleteAddress(${address.id})">
+                            <i class="fas fa-trash"></i> Sil
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function openEditProfileModal() {
+            const profile = accountManager.profile;
+            document.getElementById('edit-name').value = profile.name;
+            document.getElementById('edit-email').value = profile.email;
+            document.getElementById('edit-phone').value = profile.phone;
+            document.getElementById('edit-profile-modal').classList.add('show');
+        }
+        
+        function openAddAddressModal() {
+            document.getElementById('address-title').value = '';
+            document.getElementById('address-name').value = '';
+            document.getElementById('address-phone').value = '';
+            document.getElementById('address-city').value = '';
+            document.getElementById('address-district').value = '';
+            document.getElementById('address-text').value = '';
+            document.getElementById('address-default').checked = false;
+            document.getElementById('add-address-modal').classList.add('show');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+        
+        function saveProfile() {
+            const name = document.getElementById('edit-name').value.trim();
+            const email = document.getElementById('edit-email').value.trim();
+            const phone = document.getElementById('edit-phone').value.trim();
+            
+            if (!name || !email || !phone) {
+                showNotification('Lütfen tüm alanları doldurun', 'error');
+                return;
+            }
+            
+            accountManager.saveProfile({ name, email, phone });
+            loadProfile();
+            closeModal('edit-profile-modal');
+            showNotification('Bilgileriniz güncellendi!');
+        }
+        
+        function saveAddress() {
+            const title = document.getElementById('address-title').value.trim();
+            const name = document.getElementById('address-name').value.trim();
+            const phone = document.getElementById('address-phone').value.trim();
+            const city = document.getElementById('address-city').value.trim();
+            const district = document.getElementById('address-district').value.trim();
+            const text = document.getElementById('address-text').value.trim();
+            const isDefault = document.getElementById('address-default').checked;
+            
+            if (!title || !name || !phone || !city || !district || !text) {
+                showNotification('Lütfen tüm alanları doldurun', 'error');
+                return;
+            }
+            
+            accountManager.saveAddress({
+                title, name, phone, city, district, text, isDefault
+            });
+            
+            loadAddresses();
+            closeModal('add-address-modal');
+            showNotification('Adres eklendi!');
+        }
+        
+        function deleteAddress(id) {
+            if (confirm('Bu adresi silmek istediğinize emin misiniz?')) {
+                accountManager.deleteAddress(id);
+                loadAddresses();
+                showNotification('Adres silindi');
+            }
+        }
+        
+        function setDefaultAddress(id) {
+            accountManager.setDefaultAddress(id);
+            loadAddresses();
+            showNotification('Varsayılan adres güncellendi!');
+        }
+        
+        function viewOrderDetails(orderId) {
+            showNotification('Sipariş detayları yükleniyor...');
+        }
+        
+        // ✅ DÜZELTİLMİŞ LOGOUT FONKSİYONU
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinize emin misiniz?')) {
+                // Tüm kullanıcı verilerini sil
+                localStorage.removeItem('modallaCurrentUser');
+                localStorage.removeItem('modallaProfile');
+                localStorage.removeItem('modallaRememberMe');
+                
+                showNotification('Çıkış yapılıyor...');
+                
+                // Ana sayfaya yönlendir
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        }
+        
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3500);
+        }
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+            }
+        });
+        
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            new ThemeManager();
+            loadProfile();
+            loadOrders();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İndirimler | TRB WEAR</title>
+  <style>
+    /* Genel Reset ve Temel Stiller */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    ul {
+      list-style: none;
+    }
+    
+    /* Navbar */
+    header {
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 20px 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar .logo {
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+    }
+    .navbar nav ul {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .navbar nav ul li a {
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+    .navbar nav ul li a:hover {
+      color: #007BFF;
+    }
+    
+    /* Banner Bölümü */
+    .banner {
+      position: relative;
+      height: 300px;
+      background: url('indirimler-banner.jpg') no-repeat center center/cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+    }
+    .banner::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .banner-content {
+      position: relative;
+      z-index: 1;
+      padding: 0 20px;
+    }
+    .banner h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    .banner p {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #007BFF;
+      color: #fff;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-size: 16px;
+    }
+    .btn:hover {
+      background: #0056b3;
+    }
+    
+    /* Filtreleme Bölümü */
+    .filter-section {
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      padding: 20px;
+      text-align: center;
+    }
+    .filter-section select,
+    .filter-section input[type="text"] {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-right: 10px;
+      font-size: 16px;
+      min-width: 180px;
+    }
+    
+    /* Ürünler - Masaüstünde 8 sütunlu grid */
+    .products {
+      padding: 30px 20px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 20px;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+    .product-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-info h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    .price {
+      font-size: 16px;
+      color: #007BFF;
+      margin-bottom: 10px;
+    }
+    .old-price {
+      font-size: 14px;
+      color: #999;
+      text-decoration: line-through;
+      margin-left: 5px;
+    }
+    .product-info button {
+      background: #007BFF;
+      color: #fff;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-size: 16px;
+    }
+    .product-info button:hover {
+      background: #0056b3;
+    }
+    
+    /* Footer */
+    footer {
+      background: #333;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
+    
+    /* Responsive Ayarlar */
+    @media (max-width: 1400px) {
+      .products {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+    @media (max-width: 1200px) {
+      .products {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .banner h1 {
+        font-size: 36px;
+      }
+    }
+    @media (max-width: 480px) {
+      .products {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header>
+    <div class="container navbar">
+      <div class="logo"><strong>TRB WEAR</strong></div>
+      <nav>
+        <ul>
+          <li><a href="#">Ana Sayfa</a></li>
+          <li><a href="#">Yeni Sezon</a></li>
+          <li><a href="#">Outlet</a></li>
+          <li><a href="#">İndirimler</a></li>
+          <li><a href="#">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner Bölümü -->
+  <section class="banner">
+    <div class="banner-content">
+      <h1>Büyük İndirimler</h1>
+      <p>En sevilen ürünlerde müthiş fiyatlar!</p>
+      <button class="btn" onclick="scrollToProducts()">İncele</button>
+    </div>
+  </section>
+
+  <!-- Filtre Alanı -->
+  <section class="filter-section">
+    <select id="categoryFilter">
+      <option value="">Tüm Kategoriler</option>
+      <option value="erkek">Erkek</option>
+      <option value="kadin">Kadın</option>
+      <option value="cocuk">Çocuk</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="Ürün Ara...">
+    <button class="btn" onclick="applyFilter()">Filtrele</button>
+  </section>
+
+  <!-- Ürünler Bölümü (8 sütunlu grid) -->
+  <section class="products" id="productsSection">
+    <!-- Örnek Ürün Kartları -->
+    <div class="product-card" data-category="erkek">
+      <img src="indirim1.jpg" alt="Ürün 1">
+      <div class="product-info">
+        <h3>İndirimli Gömlek</h3>
+        <p class="price">₺149 <span class="old-price">₺249</span></p>
+        <button onclick="addToCart('İndirimli Gömlek')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="kadin">
+      <img src="indirim2.jpg" alt="Ürün 2">
+      <div class="product-info">
+        <h3>İndirimli Elbise</h3>
+        <p class="price">₺199 <span class="old-price">₺399</span></p>
+        <button onclick="addToCart('İndirimli Elbise')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="cocuk">
+      <img src="indirim3.jpg" alt="Ürün 3">
+      <div class="product-info">
+        <h3>Çocuk Tişörtü</h3>
+        <p class="price">₺99 <span class="old-price">₺149</span></p>
+        <button onclick="addToCart('Çocuk Tişörtü')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="erkek">
+      <img src="indirim4.jpg" alt="Ürün 4">
+      <div class="product-info">
+        <h3>İndirimli Pantolon</h3>
+        <p class="price">₺199 <span class="old-price">₺349</span></p>
+        <button onclick="addToCart('İndirimli Pantolon')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="kadin">
+      <img src="indirim5.jpg" alt="Ürün 5">
+      <div class="product-info">
+        <h3>İndirimli Ceket</h3>
+        <p class="price">₺299 <span class="old-price">₺499</span></p>
+        <button onclick="addToCart('İndirimli Ceket')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="erkek">
+      <img src="indirim6.jpg" alt="Ürün 6">
+      <div class="product-info">
+        <h3>İndirimli Mont</h3>
+        <p class="price">₺349 <span class="old-price">₺699</span></p>
+        <button onclick="addToCart('İndirimli Mont')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="kadin">
+      <img src="indirim7.jpg" alt="Ürün 7">
+      <div class="product-info">
+        <h3>İndirimli Triko</h3>
+        <p class="price">₺129 <span class="old-price">₺229</span></p>
+        <button onclick="addToCart('İndirimli Triko')">Sepete Ekle</button>
+      </div>
+    </div>
+    <div class="product-card" data-category="cocuk">
+      <img src="indirim8.jpg" alt="Ürün 8">
+      <div class="product-info">
+        <h3>İndirimli Sweatshirt</h3>
+        <p class="price">₺179 <span class="old-price">₺329</span></p>
+        <button onclick="addToCart('İndirimli Sweatshirt')">Sepete Ekle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 TRB WEAR. Tüm hakları saklıdır.</p>
+  </footer>
+
+  <!-- JavaScript Fonksiyonları -->
+  <script>
+    function addToCart(productName) {
+      alert(productName + " sepete eklendi!");
+    }
+    
+    function applyFilter() {
+      var category = document.getElementById('categoryFilter').value.toLowerCase();
+      var searchQuery = document.getElementById('searchInput').value.toLowerCase();
+      var products = document.querySelectorAll('.product-card');
+      
+      products.forEach(function(product) {
+        var productName = product.querySelector('h3').textContent.toLowerCase();
+        var productCategory = product.getAttribute('data-category').toLowerCase();
+        if ((category === "" || productCategory === category) && productName.includes(searchQuery)) {
+          product.style.display = "flex";
+        } else {
+          product.style.display = "none";
+        }
+      });
+    }
+    
+    function scrollToProducts() {
+      document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sepetim | Modalla</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #888;
+            --border-color: #ddd;
+            --shadow: rgba(0,0,0,0.08);
+            --accent: #ff7b00;
+            --success: #4caf50;
+            --error: #f44336;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #aaa;
+            --border-color: #333;
+            --shadow: rgba(0,0,0,0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.3s, color 0.3s;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* HEADER - COMPACT */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px var(--shadow);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 6px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 123, 0, 0.1);
+        }
+        
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .header-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        
+        .cart-badge {
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 6px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .icon-btn:hover {
+            background: rgba(255, 123, 0, 0.1);
+        }
+        
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* SHIPPING PROGRESS - COMPACT */
+        .shipping-progress {
+            background: linear-gradient(135deg, rgba(255,123,0,0.1), rgba(255,123,0,0.05));
+            padding: 10px 12px;
+            margin: 12px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px var(--shadow);
+            border: 1px solid rgba(255,123,0,0.2);
+        }
+        
+        .progress-text {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .progress-text i {
+            color: var(--accent);
+            font-size: 14px;
+            animation: truck-bounce 2s infinite;
+        }
+        
+        @keyframes truck-bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        
+        .progress-text.success i {
+            color: var(--success);
+            animation: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #ffb366);
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .progress-fill.complete {
+            background: linear-gradient(90deg, var(--success), #66bb6a);
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-amount {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        /* DELIVERY ESTIMATE - COMPACT */
+        .delivery-estimate {
+            background: linear-gradient(135deg, var(--bg-secondary), rgba(76, 175, 80, 0.05));
+            padding: 10px 12px;
+            margin: 12px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        .delivery-icon {
+            background: linear-gradient(135deg, var(--success), #66bb6a);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+            flex-shrink: 0;
+        }
+        
+        .delivery-info {
+            flex: 1;
+        }
+        
+        .delivery-title {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            color: var(--text-secondary);
+        }
+        
+        .delivery-date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--success);
+        }
+        
+        /* EMPTY CART - COMPACT */
+        .cart-empty {
+            text-align: center;
+            padding: 50px 20px;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .empty-icon {
+            font-size: 60px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .empty-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .empty-text {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .continue-shopping-btn {
+            background: linear-gradient(135deg, var(--accent), #ffb366);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 123, 0, 0.3);
+        }
+        
+        .continue-shopping-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .cart-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px;
+        }
+        
+        .cart-items {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        /* CART ITEM - COMPACT */
+        .cart-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: var(--bg-primary);
+            position: relative;
+            animation: slideIn 0.4s ease;
+            transition: all 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .cart-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .cart-item.removing {
+            animation: slideOut 0.4s ease forwards;
+        }
+        
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+                height: 0;
+                padding: 0;
+                margin: 0;
+            }
+        }
+        
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .item-name {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+            padding-right: 25px;
+        }
+        
+        .item-variants {
+            display: flex;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .item-variant {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-secondary);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        
+        .item-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: auto;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        
+        .save-later-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        
+        .save-later-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .save-later-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(244, 67, 54, 0.1);
+            border: none;
+            color: var(--error);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 6px;
+            transition: all 0.2s;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .remove-btn:hover {
+            background: var(--error);
+            color: white;
+        }
+        
+        .remove-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* QUANTITY CONTROLS - COMPACT */
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            width: fit-content;
+            margin-top: 6px;
+            background: var(--bg-secondary);
+        }
+        
+        .qty-btn {
+            background: var(--bg-primary);
+            border: none;
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-btn:hover:not(:disabled) {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .qty-btn:active:not(:disabled) {
+            transform: scale(0.9);
+        }
+        
+        .qty-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .qty-value {
+            width: 40px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 14px;
+            background: var(--bg-secondary);
+            transition: all 0.3s;
+        }
+        
+        .qty-value.pulse {
+            animation: number-pulse 0.3s;
+        }
+        
+        @keyframes number-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); color: var(--accent); }
+        }
+        
+        /* SAVED ITEMS - COMPACT */
+        .saved-items-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            display: none;
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        .saved-items-section.show {
+            display: block;
+        }
+        
+        .saved-items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .saved-items-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .clear-saved {
+            font-size: 11px;
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .clear-saved:hover {
+            background: rgba(255, 123, 0, 0.1);
+        }
+        
+        .saved-item {
+            display: flex;
+            gap: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: var(--bg-primary);
+        }
+        
+        .saved-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .saved-item-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .saved-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .saved-item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .saved-item-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .saved-item-price {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .saved-item-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        
+        .move-to-cart-btn {
+            background: linear-gradient(135deg, var(--accent), #ffb366);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .move-to-cart-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .delete-saved-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .delete-saved-btn:hover {
+            border-color: var(--error);
+            color: var(--error);
+        }
+        
+        /* MODALS - COMPACT */
+        .delete-modal, .share-modal, .coupons-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .delete-modal.active, .share-modal.active, .coupons-modal.active {
+            display: flex;
+        }
+        
+        .delete-modal-content, .share-modal-content {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 320px;
+            width: 90%;
+            animation: slideUp 0.3s;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .delete-icon, .share-icon {
+            font-size: 50px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        
+        .delete-icon {
+            color: var(--error);
+        }
+        
+        .share-icon {
+            color: var(--accent);
+        }
+        
+        .delete-title, .share-title {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        
+        .delete-text, .share-text {
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        
+        .delete-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .modal-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .cancel-btn {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .confirm-btn {
+            background: linear-gradient(135deg, var(--error), #e57373);
+            color: white;
+        }
+        
+        .share-link-container {
+            background: var(--bg-primary);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .share-link {
+            flex: 1;
+            font-size: 11px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .copy-link-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .share-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .share-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 10px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .share-option:active {
+            transform: scale(0.95);
+        }
+        
+        .share-option i {
+            font-size: 20px;
+            color: var(--accent);
+        }
+        
+        .share-option span {
+            font-size: 11px;
+        }
+        
+        .close-share-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        /* PROMO SECTION - COMPACT */
+        .promo-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        .promo-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .available-coupons-btn {
+            font-size: 11px;
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .available-coupons-btn:hover {
+            background: rgba(255, 123, 0, 0.1);
+        }
+        
+        .promo-input-group {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .promo-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            outline: none;
+        }
+        
+        .promo-input:focus {
+            border-color: var(--accent);
+        }
+        
+        .apply-btn {
+            background: linear-gradient(135deg, var(--accent), #ffb366);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .apply-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .applied-coupons {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .applied-coupon {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid var(--success);
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .applied-coupon-code {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--success);
+        }
+        
+        .applied-coupon-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .remove-coupon-btn {
+            background: none;
+            border: none;
+            color: var(--error);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        
+        .remove-coupon-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* COUPONS MODAL - COMPACT */
+        .coupons-modal-content {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            max-width: 350px;
+            width: 90%;
+            max-height: 70vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+        
+        .coupons-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .coupons-modal-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        
+        .close-coupons-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        
+        .coupon-item {
+            background: var(--bg-primary);
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .coupon-item:hover {
+            border-color: var(--accent);
+            background: rgba(255, 123, 0, 0.05);
+        }
+        
+        .coupon-item.applied {
+            border-color: var(--success);
+            background: rgba(76, 175, 80, 0.05);
+            cursor: not-allowed;
+        }
+        
+        .coupon-code {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        
+        .coupon-item.applied .coupon-code {
+            color: var(--success);
+        }
+        
+        .coupon-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        
+        .coupon-validity {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+        
+        .coupon-applied-badge {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-top: 6px;
+        }
+        
+        /* SUMMARY SECTION - COMPACT */
+        .summary-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        .summary-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+        
+        .summary-row.total {
+            border-top: 2px solid var(--border-color);
+            margin-top: 8px;
+            padding-top: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .summary-row.total .value {
+            color: var(--accent);
+        }
+        
+        .summary-row .label {
+            color: var(--text-secondary);
+        }
+        
+        .summary-row.discount .value {
+            color: var(--success);
+        }
+        
+        /* CHECKOUT SECTION - COMPACT */
+        .checkout-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            padding: 10px 12px;
+            box-shadow: 0 -2px 8px var(--shadow);
+            z-index: 90;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #ffb366);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(255, 123, 0, 0.3);
+        }
+        
+        .checkout-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .checkout-total {
+            font-size: 16px;
+        }
+        
+        /* RECOMMENDED - COMPACT */
+        .recommended-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        .recommended-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .product-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+        
+        .product-scroll::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .product-card {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            flex: 0 0 110px;
+            transition: all 0.2s;
+        }
+        
+        .product-card:active {
+            transform: scale(0.95);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 110px;
+            overflow: hidden;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            padding: 8px;
+        }
+        
+        .product-name {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .product-price {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        /* NOTIFICATION - COMPACT */
+        .notification {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150px);
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            transition: transform 0.4s;
+            font-weight: 600;
+            font-size: 13px;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .notification.error {
+            background: var(--error);
+        }
+        
+        /* DESKTOP */
+        @media (min-width: 768px) {
+            .cart-content {
+                display: grid;
+                grid-template-columns: 1fr 350px;
+                gap: 16px;
+            }
+            
+            .checkout-section {
+                position: static;
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .summary-section {
+                position: sticky;
+                top: 70px;
+            }
+            
+            body {
+                padding-bottom: 20px;
+            }
+            
+            .shipping-progress,
+            .delivery-estimate {
+                margin: 0 0 12px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="header-title">
+                Sepetim 
+                <span class="cart-badge" id="item-count">0</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="openShareModal()" title="Sepeti Paylaş">
+                <i class="fas fa-share-alt"></i>
+            </button>
+            <button class="icon-btn" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="cart-empty" id="empty-cart" style="display: none;">
+        <div class="empty-icon">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h2 class="empty-title">Sepetiniz Boş</h2>
+        <p class="empty-text">Henüz sepetinize ürün eklemediniz.<br>Hemen alışverişe başlayın!</p>
+        <button class="continue-shopping-btn" onclick="window.location.href='index.html'">
+            Alışverişe Başla
+        </button>
+    </div>
+    
+    <div class="cart-content" id="cart-content" style="display: none;">
+        <div class="main-content">
+            <div class="shipping-progress" id="shipping-progress">
+                <div class="progress-text" id="progress-text">
+                    <i class="fas fa-truck"></i>
+                    <span id="progress-message">Ücretsiz kargo için alışveriş yapın</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-amount" id="progress-amount"></div>
+            </div>
+            
+            <div class="delivery-estimate">
+                <div class="delivery-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="delivery-info">
+                    <div class="delivery-title">Tahmini Teslimat</div>
+                    <div class="delivery-date" id="delivery-date">2-4 iş günü içinde</div>
+                </div>
+            </div>
+            
+            <div class="cart-items" id="cart-items"></div>
+            
+            <div class="saved-items-section" id="saved-items-section">
+                <div class="saved-items-header">
+                    <div class="saved-items-title">💾 Sonrası İçin (<span id="saved-count">0</span>)</div>
+                    <span class="clear-saved" onclick="clearSavedItems()">Sil</span>
+                </div>
+                <div id="saved-items-container"></div>
+            </div>
+            
+            <div class="promo-section">
+                <div class="promo-title">
+                    <span>🎫 Kupon</span>
+                    <span class="available-coupons-btn" onclick="openCouponsModal()">Kuponlar</span>
+                </div>
+                <div class="promo-input-group">
+                    <input type="text" class="promo-input" id="promo-code" placeholder="Kupon kodu">
+                    <button class="apply-btn" onclick="applyPromo()">Uygula</button>
+                </div>
+                <div class="applied-coupons" id="applied-coupons"></div>
+            </div>
+            
+            <div class="recommended-section">
+                <div class="recommended-title">✨ Önerilenler</div>
+                <div class="product-scroll" id="recommended-products"></div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="summary-section">
+                <div class="summary-title">📋 Özet</div>
+                <div class="summary-row">
+                    <span class="label">Ara Toplam</span>
+                    <span class="value" id="subtotal">₺0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Kargo</span>
+                    <span class="value" id="shipping">Ücretsiz</span>
+                </div>
+                <div class="summary-row discount" id="discount-row" style="display: none;">
+                    <span class="label">İndirim</span>
+                    <span class="value" id="discount">-₺0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="label">Toplam</span>
+                    <span class="value" id="total">₺0.00</span>
+                </div>
+            </div>
+            
+            <div class="checkout-section">
+                <button class="checkout-btn" onclick="checkout()">
+                    <span>Ödeme Yap</span>
+                    <span class="checkout-total" id="checkout-total">₺0.00</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="delete-modal" id="delete-modal">
+        <div class="delete-modal-content">
+            <div class="delete-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3 class="delete-title">Ürünü Sil?</h3>
+            <p class="delete-text">Bu ürünü sepetten kaldırmak istediğinize emin misiniz?</p>
+            <div class="delete-actions">
+                <button class="modal-btn cancel-btn" onclick="closeDeleteModal()">İptal</button>
+                <button class="modal-btn confirm-btn" onclick="confirmDelete()">Sil</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="share-modal" id="share-modal">
+        <div class="share-modal-content">
+            <div class="share-icon">
+                <i class="fas fa-share-nodes"></i>
+            </div>
+            <h3 class="share-title">Sepeti Paylaş</h3>
+            <p class="share-text">Sepetinizdeki ürünleri paylaşın!</p>
+            <div class="share-link-container">
+                <span class="share-link" id="share-link">https://modalla.com/cart/xyz123</span>
+                <button class="copy-link-btn" onclick="copyShareLink()">
+                    Kopyala
+                </button>
+            </div>
+            <div class="share-options">
+                <div class="share-option" onclick="shareVia('whatsapp')">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>WhatsApp</span>
+                </div>
+                <div class="share-option" onclick="shareVia('facebook')">
+                    <i class="fab fa-facebook"></i>
+                    <span>Facebook</span>
+                </div>
+                <div class="share-option" onclick="shareVia('twitter')">
+                    <i class="fab fa-twitter"></i>
+                    <span>Twitter</span>
+                </div>
+            </div>
+            <button class="close-share-btn" onclick="closeShareModal()">Kapat</button>
+        </div>
+    </div>
+    
+    <div class="coupons-modal" id="coupons-modal">
+        <div class="coupons-modal-content">
+            <div class="coupons-modal-header">
+                <h3 class="coupons-modal-title">🎫 Kuponlar</h3>
+                <button class="close-coupons-btn" onclick="closeCouponsModal()">×</button>
+            </div>
+            <div id="coupons-list"></div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+<script>
+    class ThemeManager {
+        constructor() {
+            this.themeToggle = document.getElementById('theme-toggle');
+            this.init();
+        }
+        
+        init() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            this.setTheme(savedTheme);
+            this.themeToggle.addEventListener('click', () => this.toggleTheme());
+        }
+        
+        setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = this.themeToggle.querySelector('i');
+            if (theme === 'dark') {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+            localStorage.setItem('theme', theme);
+        }
+        
+        toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            this.setTheme(newTheme);
+        }
+    }
+    
+    let cart = [];
+    let savedForLater = [];
+    let appliedCoupons = [];
+    let discountAmount = 0;
+    let itemToDelete = null;
+    const FREE_SHIPPING_LIMIT = 150;
+    
+    const availableCoupons = [
+        { code: 'MODALLA10', description: '%10 İndirim', discount: 0.10, minAmount: 0, validUntil: '31.12.2025' },
+        { code: 'MODALLA20', description: '%20 İndirim', discount: 0.20, minAmount: 200, validUntil: '31.12.2025' },
+        { code: 'MODALLA50', description: '50 TL İndirim', discount: 50, minAmount: 300, validUntil: '31.12.2025' },
+        { code: 'YENIYIL25', description: '%25 İndirim', discount: 0.25, minAmount: 500, validUntil: '15.01.2026' },
+        { code: 'ILKALISVERIS', description: '%15 İlk Alışveriş İndirimi', discount: 0.15, minAmount: 100, validUntil: '31.12.2025' }
+    ];
+    
+    function loadCart() {
+        cart = JSON.parse(localStorage.getItem('modallaCart')) || [];
+        savedForLater = JSON.parse(localStorage.getItem('modallaSavedForLater')) || [];
+        appliedCoupons = JSON.parse(localStorage.getItem('modallaAppliedCoupons')) || [];
+        renderCart();
+        renderSavedItems();
+        calculateDiscounts();
+    }
+    
+    function renderCart() {
+        const itemCount = document.getElementById('item-count');
+        const emptyCart = document.getElementById('empty-cart');
+        const cartContent = document.getElementById('cart-content');
+        const cartItems = document.getElementById('cart-items');
+        
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        itemCount.textContent = totalItems;
+        
+        if (cart.length === 0) {
+            emptyCart.style.display = 'block';
+            cartContent.style.display = 'none';
+            return;
+        }
+        
+        emptyCart.style.display = 'none';
+        cartContent.style.display = 'block';
+        
+        cartItems.innerHTML = cart.map((item, index) => `
+            <div class="cart-item" id="cart-item-${index}">
+                <div class="item-image">
+                    <img src="${item.image}" alt="${item.name || item.title}">
+                </div>
+                <div class="item-details">
+                    <div class="item-name">${item.name || item.title}</div>
+                    <div class="item-variants">
+                        <div class="item-variant">
+                            <i class="fas fa-circle" style="font-size: 6px;"></i>
+                            ${item.color || item.selectedColor || 'Renk'}
+                        </div>
+                        <div class="item-variant">
+                            <i class="fas fa-ruler" style="font-size: 8px;"></i>
+                            ${item.size || item.selectedSize || 'Beden'}
+                        </div>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="updateQuantity(${index}, -1)" ${item.quantity <= 1 ? 'disabled' : ''}>-</button>
+                        <div class="qty-value" id="qty-${index}">${item.quantity}</div>
+                        <button class="qty-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                    </div>
+                    <div class="item-actions">
+                        <button class="save-later-btn" onclick="saveForLater(${index})">
+                            <i class="fas fa-bookmark"></i>
+                            Sonra Al
+                        </button>
+                    </div>
+                    <div class="item-price">₺${(item.price * item.quantity).toFixed(2)}</div>
+                </div>
+                <button class="remove-btn" onclick="openDeleteModal(${index})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `).join('');
+        
+        updateSummary();
+        updateShippingProgress();
+        updateDeliveryEstimate();
+        renderAppliedCoupons();
+    }
+    
+    function saveForLater(index) {
+        const item = cart[index];
+        savedForLater.push(item);
+        cart.splice(index, 1);
+        saveCart();
+        saveSavedItems();
+        renderCart();
+        renderSavedItems();
+        showNotification('Sonra Al listesine eklendi');
+    }
+    
+    function renderSavedItems() {
+        const section = document.getElementById('saved-items-section');
+        const container = document.getElementById('saved-items-container');
+        const savedCount = document.getElementById('saved-count');
+        
+        if (savedForLater.length === 0) {
+            section.classList.remove('show');
+            return;
+        }
+        
+        section.classList.add('show');
+        savedCount.textContent = savedForLater.length;
+        
+        container.innerHTML = savedForLater.map((item, index) => `
+            <div class="saved-item">
+                <div class="saved-item-image">
+                    <img src="${item.image}" alt="${item.name || item.title}">
+                </div>
+                <div class="saved-item-info">
+                    <div class="saved-item-name">${item.name || item.title}</div>
+                    <div class="saved-item-price">₺${item.price.toFixed(2)}</div>
+                    <div class="saved-item-actions">
+                        <button class="move-to-cart-btn" onclick="moveToCart(${index})">
+                            Sepete Ekle
+                        </button>
+                        <button class="delete-saved-btn" onclick="deleteSavedItem(${index})">
+                            Sil
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function moveToCart(index) {
+        const item = savedForLater[index];
+        cart.push(item);
+        savedForLater.splice(index, 1);
+        saveCart();
+        saveSavedItems();
+        renderCart();
+        renderSavedItems();
+        showNotification('Sepete eklendi!');
+    }
+    
+    function deleteSavedItem(index) {
+        savedForLater.splice(index, 1);
+        saveSavedItems();
+        renderSavedItems();
+        showNotification('Silindi');
+    }
+    
+    function clearSavedItems() {
+        if (confirm('Tümünü silmek istediğinize emin misiniz?')) {
+            savedForLater = [];
+            saveSavedItems();
+            renderSavedItems();
+            showNotification('Tümü silindi');
+        }
+    }
+    
+    function saveSavedItems() {
+        localStorage.setItem('modallaSavedForLater', JSON.stringify(savedForLater));
+    }
+    
+    function updateQuantity(index, delta) {
+        cart[index].quantity += delta;
+        const qtyElement = document.getElementById(`qty-${index}`);
+        if (qtyElement) {
+            qtyElement.classList.add('pulse');
+            setTimeout(() => qtyElement.classList.remove('pulse'), 300);
+        }
+        if (cart[index].quantity <= 0) {
+            openDeleteModal(index);
+            return;
+        }
+        saveCart();
+        renderCart();
+    }
+    
+    function openDeleteModal(index) {
+        itemToDelete = index;
+        document.getElementById('delete-modal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('delete-modal').classList.remove('active');
+        document.body.style.overflow = '';
+        itemToDelete = null;
+    }
+    
+    function confirmDelete() {
+        if (itemToDelete !== null) {
+            const itemElement = document.getElementById(`cart-item-${itemToDelete}`);
+            if (itemElement) {
+                itemElement.classList.add('removing');
+                setTimeout(() => {
+                    cart.splice(itemToDelete, 1);
+                    saveCart();
+                    renderCart();
+                    showNotification('Sepetten kaldırıldı');
+                    closeDeleteModal();
+                }, 400);
+            }
+        }
+    }
+    
+    function saveCart() {
+        localStorage.setItem('modallaCart', JSON.stringify(cart));
+    }
+    
+    function updateDeliveryEstimate() {
+        const today = new Date();
+        const minDate = new Date(today);
+        minDate.setDate(today.getDate() + 2);
+        const maxDate = new Date(today);
+        maxDate.setDate(today.getDate() + 4);
+        const options = { day: 'numeric', month: 'long' };
+        const minDateStr = minDate.toLocaleDateString('tr-TR', options);
+        const maxDateStr = maxDate.toLocaleDateString('tr-TR', options);
+        document.getElementById('delivery-date').textContent = `${minDateStr} - ${maxDateStr}`;
+    }
+    
+    function updateShippingProgress() {
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const remaining = FREE_SHIPPING_LIMIT - subtotal;
+        const percentage = Math.min((subtotal / FREE_SHIPPING_LIMIT) * 100, 100);
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const progressMessage = document.getElementById('progress-message');
+        const progressAmount = document.getElementById('progress-amount');
+        progressFill.style.width = percentage + '%';
+        if (subtotal >= FREE_SHIPPING_LIMIT) {
+            progressFill.classList.add('complete');
+            progressText.classList.add('success');
+            progressMessage.innerHTML = '<strong>Ücretsiz kargo kazandınız! 🎉</strong>';
+            progressAmount.textContent = '';
+        } else {
+            progressFill.classList.remove('complete');
+            progressText.classList.remove('success');
+            progressMessage.innerHTML = `<strong>₺${remaining.toFixed(2)}</strong> daha alışveriş yapın`;
+            progressAmount.textContent = `₺${subtotal.toFixed(2)} / ₺${FREE_SHIPPING_LIMIT}`;
+        }
+    }
+    
+    function calculateDiscounts() {
+        discountAmount = 0;
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        appliedCoupons.forEach(coupon => {
+            if (coupon.discount < 1) {
+                discountAmount += subtotal * coupon.discount;
+            } else {
+                discountAmount += coupon.discount;
+            }
+        });
+        updateSummary();
+    }
+    
+    function applyPromo() {
+        const promoCode = document.getElementById('promo-code').value.trim().toUpperCase();
+        if (promoCode === '') {
+            showNotification('Kupon kodu girin.', 'error');
+            return;
+        }
+        if (appliedCoupons.some(c => c.code === promoCode)) {
+            showNotification('Kupon zaten uygulanmış!', 'error');
+            return;
+        }
+        const coupon = availableCoupons.find(c => c.code === promoCode);
+        if (!coupon) {
+            showNotification('Geçersiz kupon!', 'error');
+            return;
+        }
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        if (subtotal < coupon.minAmount) {
+            showNotification(`Min ₺${coupon.minAmount} gerekli!`, 'error');
+            return;
+        }
+        appliedCoupons.push(coupon);
+        localStorage.setItem('modallaAppliedCoupons', JSON.stringify(appliedCoupons));
+        document.getElementById('promo-code').value = '';
+        calculateDiscounts();
+        renderAppliedCoupons();
+        showNotification(`Kupon uygulandı!`);
+    }
+    
+    function renderAppliedCoupons() {
+        const container = document.getElementById('applied-coupons');
+        if (appliedCoupons.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+        container.innerHTML = appliedCoupons.map((coupon, index) => `
+            <div class="applied-coupon">
+                <div class="applied-coupon-info">
+                    <div class="applied-coupon-code">${coupon.code}</div>
+                    <div class="applied-coupon-desc">${coupon.description}</div>
+                </div>
+                <button class="remove-coupon-btn" onclick="removeCoupon(${index})">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `).join('');
+    }
+    
+    function removeCoupon(index) {
+        appliedCoupons.splice(index, 1);
+        localStorage.setItem('modallaAppliedCoupons', JSON.stringify(appliedCoupons));
+        calculateDiscounts();
+        renderAppliedCoupons();
+        showNotification('Kupon kaldırıldı');
+    }
+    
+    function openCouponsModal() {
+        const modal = document.getElementById('coupons-modal');
+        const list = document.getElementById('coupons-list');
+        list.innerHTML = availableCoupons.map(coupon => {
+            const isApplied = appliedCoupons.some(c => c.code === coupon.code);
+            return `
+                <div class="coupon-item ${isApplied ? 'applied' : ''}" onclick="${isApplied ? '' : 'applyCouponFromModal(\'' + coupon.code + '\')'}">
+                    <div class="coupon-code">${coupon.code}</div>
+                    <div class="coupon-description">${coupon.description}</div>
+                    <div class="coupon-validity">Min: ₺${coupon.minAmount} • ${coupon.validUntil}</div>
+                    ${isApplied ? '<div class="coupon-applied-badge">✓ Uygulandı</div>' : ''}
+                </div>
+            `;
+        }).join('');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeCouponsModal() {
+        document.getElementById('coupons-modal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    function applyCouponFromModal(code) {
+        document.getElementById('promo-code').value = code;
+        closeCouponsModal();
+        applyPromo();
+    }
+    
+    function openShareModal() {
+        if (cart.length === 0) {
+            showNotification('Sepet boş!', 'error');
+            return;
+        }
+        const cartId = Math.random().toString(36).substr(2, 9);
+        const shareLink = `https://modalla.com/cart/${cartId}`;
+        document.getElementById('share-link').textContent = shareLink;
+        document.getElementById('share-modal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        localStorage.setItem('modallaSharedCart_' + cartId, JSON.stringify(cart));
+    }
+    
+    function closeShareModal() {
+        document.getElementById('share-modal').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    
+    function copyShareLink() {
+        const link = document.getElementById('share-link').textContent;
+        navigator.clipboard.writeText(link).then(() => {
+            showNotification('Link kopyalandı!');
+        });
+    }
+    
+    function shareVia(platform) {
+        const link = document.getElementById('share-link').textContent;
+        const text = `Modalla sepetimi gör! ${cart.length} ürün var!`;
+        let shareUrl = '';
+        switch(platform) {
+            case 'whatsapp':
+                shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + link)}`;
+                break;
+            case 'facebook':
+                shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
+                break;
+            case 'twitter':
+                shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`;
+                break;
+        }
+        window.open(shareUrl, '_blank');
+    }
+    
+    function updateSummary() {
+        const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const shipping = subtotal >= FREE_SHIPPING_LIMIT ? 0 : 29.90;
+        const total = subtotal + shipping - discountAmount;
+        document.getElementById('subtotal').textContent = `₺${subtotal.toFixed(2)}`;
+        document.getElementById('shipping').textContent = shipping === 0 ? 'Ücretsiz' : `₺${shipping.toFixed(2)}`;
+        document.getElementById('total').textContent = `₺${total.toFixed(2)}`;
+        document.getElementById('checkout-total').textContent = `₺${total.toFixed(2)}`;
+        if (discountAmount > 0) {
+            document.getElementById('discount-row').style.display = 'flex';
+            document.getElementById('discount').textContent = `-₺${discountAmount.toFixed(2)}`;
+        } else {
+            document.getElementById('discount-row').style.display = 'none';
+        }
+    }
+    
+    function showNotification(message, type = 'success') {
+        const notification = document.getElementById('notification');
+        notification.className = 'notification';
+        notification.textContent = message;
+        if (type === 'error') {
+            notification.classList.add('error');
+        }
+        setTimeout(() => notification.classList.add('show'), 10);
+        setTimeout(() => notification.classList.remove('show'), 3000);
+    }
+    
+    function checkout() {
+        if (cart.length === 0) {
+            showNotification('Sepet boş!', 'error');
+            return;
+        }
+        window.location.href = 'odeme.html';
+    }
+    
+    function loadRecommended() {
+        const container = document.getElementById('recommended-products');
+        if (typeof products !== 'undefined' && products.length > 0) {
+            const recommended = products.slice(0, 10);
+            container.innerHTML = recommended.map(product => `
+                <div class="product-card" onclick="window.location.href='detay.html?id=${product.id}'">
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.title}">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${product.title}</div>
+                        <div class="product-price">₺${product.currentPrice}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    document.addEventListener('click', function(e) {
+        if (e.target.id === 'delete-modal') closeDeleteModal();
+        if (e.target.id === 'share-modal') closeShareModal();
+        if (e.target.id === 'coupons-modal') closeCouponsModal();
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        new ThemeManager();
+        loadCart();
+        loadRecommended();
+    });
+</script>
+    
+<script src="products.js"></script>
+</body>
+</html>

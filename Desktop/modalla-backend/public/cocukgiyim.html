@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çocuk Giyim - Modalla</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- SADECE çocuk.js dosyasını yükle -->
+    <script src="cocuk.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 20px;
+        }
+
+        /* Modern Header - Erkek sayfasıyla aynı */
+        .mobile-search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 2200;
+            font-family: Arial, sans-serif;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            color: #333;
+            font-size: 20px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover { 
+            background: rgba(0,0,0,0.05); 
+        }
+
+        .search-wrapper {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        .search-wrapper input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            outline: none;
+            background: #f7f7f7;
+            width: 100%;
+        }
+
+        .search-wrapper button.search-btn {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .mobile-cart {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .cart-count {
+            background: #10b981;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1;
+            display: none;
+        }
+
+        /* SEPET BİLDİRİMİ */
+        .cart-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 9999;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .cart-notification.show {
+            transform: translateX(0);
+        }
+
+        /* Kompakt Filter Section - Tek satır */
+        .filters {
+            background: white;
+            padding: 15px;
+            margin-bottom: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Sabit fiyat filtresi butonu - sol başta */
+        .price-filter-btn {
+            flex: 0 0 auto;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .price-filter-btn:hover {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+
+        .price-filter-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-color: #10b981;
+        }
+
+        /* Kaydırılabilir kategori butonları */
+        .category-scroll {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 2px 0;
+        }
+
+        .category-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            flex: 0 0 auto;
+            padding: 10px 16px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            color: #495057;
+        }
+
+        .filter-btn:hover {
+            background: #f0fdf4;
+            border-color: #86efac;
+            transform: translateY(-1px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-color: #10b981;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Price Slider Panel - Tam genişlik */
+        .price-slider-panel {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 0 0 16px 16px;
+            padding: 20px 15px;
+            display: none;
+            border: 2px solid #e9ecef;
+            border-top: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .price-slider-panel.active {
+            display: block;
+            border-color: #10b981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(5, 150, 105, 0.05));
+        }
+
+        .price-slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .price-slider-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .price-range-display {
+            font-size: 14px;
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        .price-slider-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .price-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e9ecef;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .price-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        .price-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .price-marks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .price-mark {
+            font-weight: 500;
+        }
+
+        /* Products Grid - Modern tasarım */
+        .products-container {
+            padding: 20px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #f0f0f0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+            border-color: #10b981;
+        }
+
+        .product-image {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.08);
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: linear-gradient(135deg, #ff4757, #ff3742);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(255, 71, 87, 0.4);
+        }
+
+        .new-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.95);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        .favorite-btn:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .favorite-btn i {
+            color: #10b981;
+            font-size: 16px;
+        }
+
+        .favorite-btn.active {
+            background: #fbbf24;
+            box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+        }
+
+        .favorite-btn.active i {
+            color: white;
+        }
+
+        .product-info {
+            padding: 16px;
+        }
+
+        .product-brand {
+            font-size: 11px;
+            color: #10b981;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .product-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            height: 40px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .stars {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .rating-count {
+            font-size: 11px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .current-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .old-price {
+            font-size: 12px;
+            color: #999;
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .add-to-cart:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .add-to-cart:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Product Selection Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 450px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                max-width: 90%;
+                max-height: 75vh;
+                margin: auto;
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .product-preview {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-preview-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: #f8f9fa;
+        }
+
+        .product-preview-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-preview-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .product-preview-info .brand {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .product-preview-info .price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .option-group {
+            margin-bottom: 20px;
+        }
+
+        .option-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 8px;
+        }
+
+        .option-btn {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-btn:hover {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .option-btn.selected {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-option:hover {
+            border-color: #10b981;
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px #10b981;
+        }
+
+        .color-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .quantity-btn:hover {
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 40px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .quantity-input:focus {
+            border-color: #10b981;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn-cancel {
+            background: #f8f9fa;
+            color: #666;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #e9ecef;
+        }
+
+        .modal-btn-add {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .modal-btn-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .modal-btn-add:disabled {
+            background: #ccc;
+            transform: none;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Loading ve Error */
+        .loading, .error {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            margin: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .loading {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .loading i {
+            font-size: 24px;
+            color: #10b981;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .error {
+            color: #e74c3c;
+        }
+
+        .error h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .error p {
+            margin-bottom: 20px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Toast Message */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #2ed573, #1dd1a1);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(46, 213, 115, 0.4);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .toast.show {
+            display: flex;
+            animation: bounceIn 0.5s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: translateX(-50%) scale(0.3); }
+            50% { transform: translateX(-50%) scale(1.1); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .toast i {
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .products-container {
+                padding: 15px;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            
+            .product-image {
+                height: 160px;
+            }
+
+            .product-info {
+                padding: 12px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-container {
+                padding: 8px;
+            }
+            
+            .products-grid {
+                gap: 8px;
+            }
+
+            .product-image {
+                height: 120px;
+            }
+
+            .product-info {
+                padding: 8px;
+            }
+
+            .filter-btn {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+        }
+
+
+        /* Yukarı Çık Butonu */
+.scroll-to-top {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #ff7b00, #ff9500);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255, 123, 0, 0.4);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.scroll-to-top.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.scroll-to-top:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(255, 123, 0, 0.6);
+}
+
+.scroll-to-top:active {
+    transform: translateY(-1px);
+}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="mobile-search-bar">
+        <button class="back-btn" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="search-wrapper">
+            <input type="text" placeholder="Çocuk giyim ara..." />
+            <button class="search-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7" stroke="#555" stroke-width="2" fill="none"/>
+                    <line x1="16" y1="16" x2="21" y2="21" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <a href="sepet.html" class="mobile-cart">
+            <i class="fas fa-shopping-cart" style="font-size:18px;"></i>
+            <span class="cart-count" id="cartBadge">0</span>
+        </a>
+    </div>
+
+    <!-- Sepete Eklendi Bildirimi -->
+    <div id="cart-notification" class="cart-notification">
+        Ürün sepete eklendi!
+    </div>
+
+    <!-- Kompakt Filter -->
+    <div class="filters">
+        <button class="price-filter-btn" id="priceFilterBtn" onclick="togglePriceSlider()">
+            <i class="fas fa-filter"></i>
+            <span>Fiyat</span>
+            <i class="fas fa-chevron-down" id="priceChevron"></i>
+        </button>
+        
+        <div class="category-scroll">
+            <button class="filter-btn active" data-category="all">Tümü</button>
+            <button class="filter-btn" data-category="tshirt">T-Shirt</button>
+            <button class="filter-btn" data-category="pantolon">Pantolon</button>
+            <button class="filter-btn" data-category="elbise">Elbise</button>
+            <button class="filter-btn" data-category="sweatshirt">Sweatshirt</button>
+            <button class="filter-btn" data-category="pijama">Pijama</button>
+            <button class="filter-btn" data-category="bebek">Bebek</button>
+        </div>
+        
+        <div class="price-slider-panel" id="priceSliderPanel">
+            <div class="price-slider-header">
+                <div class="price-slider-title">Fiyat Aralığı</div>
+                <div class="price-range-display" id="priceRangeDisplay">0 - 1000 TL</div>
+            </div>
+            <div class="price-slider-container">
+                <input type="range" min="0" max="1000" value="1000" class="price-slider" id="priceSlider">
+                <div class="price-marks">
+                    <span class="price-mark">0 TL</span>
+                    <span class="price-mark">250 TL</span>
+                    <span class="price-mark">500 TL</span>
+                    <span class="price-mark">750 TL</span>
+                    <span class="price-mark">1000+ TL</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading">
+        <i class="fas fa-spinner fa-spin"></i>
+        <div>Çocuk giyim ürünleri yükleniyor...</div>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="error" style="display: none;">
+        <h3>Bir hata oluştu!</h3>
+        <p id="error-message">Ürünler yüklenirken bir sorun yaşandı.</p>
+        <button class="retry-btn" onclick="location.reload()">Tekrar Dene</button>
+    </div>
+
+    <!-- Products -->
+    <div class="products-container">
+        <div class="products-grid" id="productsGrid">
+            <!-- Ürünler buraya yüklenecek -->
+        </div>
+    </div>
+
+    <!-- Toast Message -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">İşlem başarılı!</span>
+    </div>
+
+    <!-- Product Selection Modal -->
+    <div class="modal-overlay" id="productModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Ürün Seçenekleri</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="product-preview">
+                    <div class="product-preview-image">
+                        <img id="modalProductImage" src="" alt="">
+                    </div>
+                    <div class="product-preview-info">
+                        <h3 id="modalProductTitle"></h3>
+                        <div class="brand" id="modalProductBrand"></div>
+                        <div class="price" id="modalProductPrice"></div>
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">Beden</label>
+                    <div class="option-grid" id="sizeOptions">
+                        <!-- Beden seçenekleri buraya eklenecek -->
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">Renk</label>
+                    <div class="option-grid" id="colorOptions">
+                        <!-- Renk seçenekleri buraya eklenecek -->
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <label class="option-label">Adet</label>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(-1)">-</button>
+                        <input type="number" class="quantity-input" id="quantityInput" value="1" min="1" max="10">
+                        <button class="quantity-btn" onclick="changeQuantity(1)">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeModal()">İptal</button>
+                <button class="modal-btn modal-btn-add" id="addToCartBtn" onclick="addSelectedProductToCart()">
+                    <i class="fas fa-shopping-cart"></i> Sepete Ekle
+                </button>
+            </div>
+        </div>
+
+        <!-- Yukarı Çık Butonu -->
+<button class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()">
+    <i class="fas fa-arrow-up"></i>
+</button>
+    </div>
+
+    <script>
+        // SEPET YÖNETİM SİSTEMİ
+        class ModallaCart {
+            constructor() {
+                this.items = JSON.parse(localStorage.getItem('modallaCart')) || [];
+                this.updateCartCount();
+            }
+
+            addToCart(product) {
+                const existingItem = this.items.find(item => item.id === product.id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    this.items.push({
+                        ...product,
+                        quantity: 1,
+                        addedAt: new Date().toISOString()
+                    });
+                }
+                
+                this.saveCart();
+                this.updateCartCount();
+                this.showNotification();
+            }
+
+            removeFromCart(productId) {
+                this.items = this.items.filter(item => item.id !== productId);
+                this.saveCart();
+                this.updateCartCount();
+            }
+
+            updateQuantity(productId, quantity) {
+                const item = this.items.find(item => item.id === productId);
+                if (item && quantity > 0) {
+                    item.quantity = quantity;
+                    this.saveCart();
+                    this.updateCartCount();
+                } else if (item && quantity <= 0) {
+                    this.removeFromCart(productId);
+                }
+            }
+
+            getTotal() {
+                return this.items.reduce((total, item) => total + (item.price * item.quantity), 0);
+            }
+
+            getItemCount() {
+                return this.items.reduce((total, item) => total + item.quantity, 0);
+            }
+
+            saveCart() {
+                localStorage.setItem('modallaCart', JSON.stringify(this.items));
+            }
+
+            updateCartCount() {
+                const countElement = document.getElementById('cartBadge');
+                if (countElement) {
+                    const count = this.getItemCount();
+                    countElement.textContent = count;
+                    countElement.style.display = count > 0 ? 'inline-block' : 'none';
+                }
+            }
+
+            showNotification() {
+                const notification = document.getElementById('cart-notification');
+                if (notification) {
+                    notification.classList.add('show');
+                    setTimeout(() => {
+                        notification.classList.remove('show');
+                    }, 3000);
+                }
+            }
+
+            clear() {
+                this.items = [];
+                this.saveCart();
+                this.updateCartCount();
+            }
+        }
+
+        // Global sepet instance
+        window.modallaCart = new ModallaCart();
+
+        // Global değişkenler
+        let allProducts = [];
+        let filteredProducts = [];
+        let currentFilters = { category: 'all', maxPrice: 1000 };
+        let isPriceSliderOpen = false;
+        let selectedProduct = null;
+        let selectedSize = null;
+        let selectedColor = null;
+
+        // Sayfa yüklendiğinde çalış
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Kompakt Çocuk Giyim sayfası yüklendi');
+            initializePage();
+            setupPriceSlider();
+        });
+
+        // Price slider toggle
+        function togglePriceSlider() {
+            const panel = document.getElementById('priceSliderPanel');
+            const btn = document.getElementById('priceFilterBtn');
+            const chevron = document.getElementById('priceChevron');
+            
+            isPriceSliderOpen = !isPriceSliderOpen;
+            
+            if (isPriceSliderOpen) {
+                panel.classList.add('active');
+                btn.classList.add('active');
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                panel.classList.remove('active');
+                btn.classList.remove('active');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Price slider setup
+        function setupPriceSlider() {
+            const slider = document.getElementById('priceSlider');
+            const display = document.getElementById('priceRangeDisplay');
+            
+            slider.addEventListener('input', function() {
+                const value = parseInt(this.value);
+                currentFilters.maxPrice = value;
+                
+                if (value >= 1000) {
+                    display.textContent = `0 - 1000+ TL`;
+                } else {
+                    display.textContent = `0 - ${value} TL`;
+                }
+                
+                applyFilters();
+            });
+        }
+
+        // Sayfa başlatma
+function initializePage() {
+    if (typeof cocukProducts === 'undefined') {
+        console.error('çocuk.js dosyası yüklenemedi!');
+        showError('Çocuk giyim ürünleri yüklenemedi. Lütfen sayfayı yenileyin.');
+        return;
+    }
+
+    console.log('çocuk.js başarıyla yüklendi!');
+    // ✅ ARRAY OLDUĞU İÇİN Object.values() GEREKMİYOR
+    allProducts = cocukProducts;
+    
+    if (allProducts.length === 0) {
+        showError('Hiç çocuk giyim ürünü bulunamadı.');
+        return;
+    }
+
+    setTimeout(() => {
+        document.getElementById('loading').style.display = 'none';
+        applyFilters();
+        setupFilters();
+        window.modallaCart.updateCartCount();
+    }, 800);
+}
+
+        // Filtreleri uygula
+        function applyFilters() {
+            filteredProducts = allProducts.filter(product => {
+                if (currentFilters.category !== 'all' && product.category !== currentFilters.category) {
+                    return false;
+                }
+                if (product.price > currentFilters.maxPrice) {
+                    return false;
+                }
+                return true;
+            });
+
+            displayProducts();
+        }
+
+        // Filtreleri ayarla
+        function setupFilters() {
+            document.querySelectorAll('[data-category]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentFilters.category = this.dataset.category;
+                    applyFilters();
+                });
+            });
+        }
+
+        // Ürünleri görüntüle
+        function displayProducts() {
+            const grid = document.getElementById('productsGrid');
+            
+            if (!filteredProducts || filteredProducts.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #666; background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+                        <i class="fas fa-search" style="font-size: 48px; color: #ddd; margin-bottom: 20px; display: block;"></i>
+                        <h3 style="margin-bottom: 10px; color: #2c3e50;">Ürün Bulunamadı</h3>
+                        <p>Bu filtreler için çocuk giyim ürünü bulunamadı.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredProducts.map(product => createProductCard(product)).join('');
+            console.log('Gösterilen ürün sayısı:', filteredProducts.length);
+        }
+
+        // Modern ürün kartı oluştur
+        function createProductCard(product) {
+            const discountPercentage = product.oldPrice ? 
+                Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100) : 0;
+
+            return `
+                <div class="product-card" onclick="goToProductDetail(${product.id})">
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.title}" 
+                             onerror="this.src='https://via.placeholder.com/300x200/10b981/ffffff?text=Çocuk+Giyim'" loading="lazy">
+                        ${discountPercentage > 0 ? `<div class="discount-badge">%${discountPercentage} İndirim</div>` : ''}
+                        ${product.isNew ? `<div class="new-badge" style="top: ${discountPercentage > 0 ? '50px' : '12px'};">Yeni</div>` : ''}
+                        <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite(${product.id}, this)">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-brand">${product.brand || 'MARKA'}</div>
+                        <h3 class="product-title">${product.title}</h3>
+                        <div class="product-rating">
+                            <div class="stars">${'★'.repeat(Math.floor(product.rating || 5))}${'☆'.repeat(5-Math.floor(product.rating || 5))}</div>
+                            <span class="rating-count">(${product.reviewCount || product.reviews || 0})</span>
+                        </div>
+                        <div class="product-price">
+                            <span class="current-price">${(product.price || 0).toFixed(2)} TL</span>
+                            ${product.oldPrice ? `<span class="old-price">${product.oldPrice.toFixed(2)} TL</span>` : ''}
+                        </div>
+                        <button class="add-to-cart" onclick="event.stopPropagation(); openProductModal(${product.id})" ${(product.stock || 0) <= 0 ? 'disabled' : ''}>
+                            <i class="fas fa-shopping-cart"></i>
+                            ${(product.stock || 0) > 0 ? 'Sepete Ekle' : 'Stokta Yok'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Modal açma
+// Modal açma
+function openProductModal(productId) {
+    // ✅ ARRAY OLDUĞU İÇİN find() KULLAN
+    const product = cocukProducts.find(p => p.id === productId);
+    
+    if (!product) {
+        showToast('Ürün bulunamadı!');
+        return;
+    }
+
+    selectedProduct = product;
+    selectedSize = null;
+    selectedColor = null;
+
+    // Modal içeriğini doldur
+    document.getElementById('modalProductImage').src = product.image;
+    document.getElementById('modalProductTitle').textContent = product.title;
+    document.getElementById('modalProductBrand').textContent = product.brand || 'MARKA';
+    document.getElementById('modalProductPrice').textContent = `${product.price.toFixed(2)} TL`;
+
+    // Beden seçenekleri
+    const sizeOptions = document.getElementById('sizeOptions');
+    let sizes;
+    
+    const productTitle = product.title.toLowerCase();
+    const productCategory = (product.category || '').toLowerCase();
+    
+    if (productTitle.includes('bebek') || productCategory.includes('bebek')) {
+        sizes = product.sizes || ['0-3 Ay', '3-6 Ay', '6-9 Ay', '9-12 Ay', '12-18 Ay', '18-24 Ay'];
+    }
+    else if (productTitle.includes('ayakkabı') || productTitle.includes('bot') || 
+             productTitle.includes('sandal') || productTitle.includes('terlik')) {
+        sizes = product.sizes || ['21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35'];
+    }
+    else {
+        sizes = product.sizes || ['2-3 Yaş', '4-5 Yaş', '6-7 Yaş', '8-9 Yaş', '10-11 Yaş', '12-13 Yaş'];
+    }
+    
+    sizeOptions.innerHTML = sizes.map(size => 
+        `<button class="option-btn" onclick="selectSize('${size}')">${size}</button>`
+    ).join('');
+
+    // ✅ Renk seçenekleri - code KULLAN (value değil!)
+    const colorOptions = document.getElementById('colorOptions');
+    const colors = product.colors || [
+        { name: 'Pembe', code: '#ff69b4' },
+        { name: 'Mavi', code: '#4169e1' },
+        { name: 'Kırmızı', code: '#ff0000' },
+        { name: 'Sarı', code: '#ffd700' },
+        { name: 'Yeşil', code: '#32cd32' },
+        { name: 'Mor', code: '#9932cc' },
+        { name: 'Turuncu', code: '#ff8c00' },
+        { name: 'Beyaz', code: '#ffffff' }
+    ];
+    
+    colorOptions.innerHTML = colors.map(color => 
+        `<div class="color-option" style="background-color: ${color.code}; ${color.code === '#ffffff' ? 'border-color: #ddd;' : ''}" onclick="selectColor('${color.name}', '${color.code}')" title="${color.name}"></div>`
+    ).join('');
+
+    // Adet varsayılan
+    document.getElementById('quantityInput').value = 1;
+
+    // Modalı göster
+    document.getElementById('productModal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+        // Beden seçimi
+        function selectSize(size) {
+            document.querySelectorAll('#sizeOptions .option-btn').forEach(btn => 
+                btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedSize = size;
+            updateAddToCartButton();
+        }
+
+        // Renk seçimi
+        function selectColor(name, value) {
+            document.querySelectorAll('#colorOptions .color-option').forEach(btn => 
+                btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedColor = { name, value };
+            updateAddToCartButton();
+        }
+
+        // Adet değiştirme
+        function changeQuantity(change) {
+            const input = document.getElementById('quantityInput');
+            const currentValue = parseInt(input.value) || 1;
+            const newValue = Math.max(1, Math.min(10, currentValue + change));
+            input.value = newValue;
+        }
+
+        // Sepete ekle butonu durumu
+        function updateAddToCartButton() {
+            const addBtn = document.getElementById('addToCartBtn');
+            if (selectedSize && selectedColor) {
+                addBtn.disabled = false;
+            } else {
+                addBtn.disabled = true;
+            }
+        }
+
+        // Seçili ürünü sepete ekle
+function addSelectedProductToCart() {
+    if (!selectedProduct || !selectedSize || !selectedColor) {
+        showToast('Lütfen beden ve renk seçin!');
+        return;
+    }
+
+    const quantity = parseInt(document.getElementById('quantityInput').value) || 1;
+
+    // ✅ TÜM EKSİK ALANLAR EKLENDİ
+    const cartProduct = {
+        id: `cocuk_${selectedProduct.id}_${selectedSize}_${selectedColor.name}`,
+        name: selectedProduct.title,       // ✅ name EKLENDİ
+        title: selectedProduct.title,
+        brand: selectedProduct.brand,
+        price: selectedProduct.price,      // ✅ price EKLENDİ
+        currentPrice: selectedProduct.price,
+        image: selectedProduct.image,
+        rating: selectedProduct.rating || 5,
+        reviewCount: selectedProduct.reviewCount || selectedProduct.reviews || 0,
+        size: selectedSize,                // ✅ size EKLENDİ
+        selectedSize: selectedSize,
+        color: selectedColor.name,         // ✅ color EKLENDİ
+        selectedColor: selectedColor.name,
+        quantity: quantity
+    };
+
+    console.log('🎯 Sepete eklenen ürün:', cartProduct); // ✅ DEBUG EKLENDİ
+
+    // Sepete ekle
+    for(let i = 0; i < quantity; i++) {
+        window.modallaCart.addToCart({...cartProduct, quantity: 1});
+    }
+
+    showToast(`${selectedProduct.title} (${selectedSize}, ${selectedColor.name}) sepete eklendi!`);
+    closeModal();
+}
+
+        // Modal kapatma
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+            selectedProduct = null;
+            selectedSize = null;
+            selectedColor = null;
+        }
+
+        // Overlay tıklaması ile kapatma
+        function closeModalOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                closeModal();
+            }
+        }
+
+        // ESC ile kapatma
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Ürün detayına git
+        function goToProductDetail(productId) {
+            console.log('Ürün detayına gidiyor:', productId);
+            window.location.href = `detay.html?id=${productId}&cat=kids`;
+        }
+
+// Favori toggle - localStorage entegrasyonu
+function toggleFavorite(productId, buttonElement) {
+    const icon = buttonElement.querySelector('i');
+    let favorites = JSON.parse(localStorage.getItem('modallaFavorites')) || [];
+    
+    // Ürünü bul - çocuk.js'den
+    const product = allProducts.find(p => p.id == productId);
+    if (!product) {
+        console.error('Ürün bulunamadı:', productId);
+        return;
+    }
+    
+    // Favorilerde var mı kontrol et
+    const index = favorites.findIndex(fav => fav.id == productId);
+    
+    if (index > -1) {
+        // Favorilerden çıkar
+        favorites.splice(index, 1);
+        buttonElement.classList.remove('active');
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        showToast('Favorilerden kaldırıldı!');
+    } else {
+        // Favorilere ekle
+        favorites.push({
+            id: product.id,
+            title: product.title,
+            brand: product.brand || 'MARKA',
+            currentPrice: product.price,
+            oldPrice: product.oldPrice || null,
+            image: product.image
+        });
+        buttonElement.classList.add('active');
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        showToast('Favorilere eklendi!');
+    }
+    
+    // localStorage'a kaydet
+    localStorage.setItem('modallaFavorites', JSON.stringify(favorites));
+    console.log('Favoriler güncellendi:', favorites);
+}
+
+        // Hata göster
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error-message').textContent = message;
+        }
+
+        // Toast mesaj göster
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const messageEl = document.getElementById('toast-message');
+            
+            messageEl.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        console.log('🔥 Modern Çocuk Giyim sayfası hazır - Modal sistemi eklendi!');
+
+        // Yukarı Çık Butonu
+window.addEventListener('scroll', function() {
+    const scrollBtn = document.getElementById('scrollToTop');
+    if (window.pageYOffset > 300) {
+        scrollBtn.classList.add('show');
+    } else {
+        scrollBtn.classList.remove('show');
+    }
+});
+
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+    </script>
+</body>
+</html>

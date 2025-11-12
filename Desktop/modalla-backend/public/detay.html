@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Modalla | Ürün Detayı</title>
+<style>
+:root{
+  --bg:#f7f7f7;--card:#fff;--text:#222;--brand:#ff7b00;--border:#ddd;
+}
+body{font-family:Poppins,Arial,sans-serif;margin:0;background:var(--bg);color:var(--text);}
+header{background:var(--brand);color:#fff;text-align:center;padding:14px;font-weight:600;}
+main{max-width:950px;margin:25px auto;padding:18px;background:var(--card);border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.08);}
+.product{display:flex;flex-wrap:wrap;gap:24px;}
+.product img{width:420px;max-width:100%;border-radius:12px;object-fit:cover;}
+.info{flex:1;min-width:280px;}
+.info h1{font-size:22px;margin:0 0 8px;color:#111;}
+.price{font-size:26px;font-weight:700;color:var(--brand);}
+.desc{margin:12px 0 20px;color:#444;}
+select,input{padding:10px;border:1px solid var(--border);border-radius:8px;width:100%;margin-bottom:10px;font-size:14px;}
+button{padding:12px 18px;font-weight:600;border:none;border-radius:10px;cursor:pointer;}
+#addCart{background:var(--brand);color:#fff;width:100%;}
+#addCart:hover{filter:brightness(.9);}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;}
+.toast.show{opacity:1;}
+#notfound{text-align:center;padding:40px 10px;font-size:18px;color:#555;}
+</style>
+</head>
+<body>
+<header>🛍️ Ürün Detayı</header>
+
+<main id="loading">Ürün yükleniyor...</main>
+<section id="notfound" hidden>Ürün bulunamadı 😢</section>
+
+<script>
+(function(){
+const API_BASE='https://trbwear-server-production.up.railway.app';
+const CART_KEY='modallaCart';
+const params=new URLSearchParams(location.search);
+const id=params.get('id');
+if(!id){document.getElementById('loading').hidden=true;document.getElementById('notfound').hidden=false;return;}
+
+fetch(API_BASE+'/api/products/'+id)
+.then(r=>r.json())
+.then(p=>{
+ if(!p||!p._id){throw 0;}
+ const main=document.getElementById('loading');
+ main.innerHTML=`
+   <div class="product">
+     <img src="${p.image||'https://via.placeholder.com/400'}" alt="${p.name}">
+     <div class="info">
+       <h1>${p.name}</h1>
+       <div class="price">${p.price} TL</div>
+       <p class="desc">${p.description||'Açıklama bulunamadı.'}</p>
+       <select id="size">
+         <option value="S">S</option><option value="M">M</option>
+         <option value="L">L</option><option value="XL">XL</option>
+       </select>
+       <input type="number" id="qty" value="1" min="1">
+       <button id="addCart">Sepete Ekle</button>
+     </div>
+   </div>
+ `;
+ const btn=document.getElementById('addCart');
+ btn.addEventListener('click',()=>{
+   const qty=parseInt(document.getElementById('qty').value)||1;
+   const size=document.getElementById('size').value;
+   let cart=JSON.parse(localStorage.getItem(CART_KEY)||'[]');
+   const item={id:p._id,name:p.name,price:p.price,image:p.image,quantity:qty,size};
+   cart.push(item);
+   localStorage.setItem(CART_KEY,JSON.stringify(cart));
+   showToast('Sepete eklendi 🧡');
+ });
+})
+.catch(()=>{document.getElementById('loading').hidden=true;document.getElementById('notfound').hidden=false;});
+
+function showToast(msg){
+ let t=document.querySelector('.toast');
+ if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);}
+ t.textContent=msg;
+ t.classList.add('show');
+ setTimeout(()=>t.classList.remove('show'),1500);
+}
+})();
+</script>
+</body>
+</html>

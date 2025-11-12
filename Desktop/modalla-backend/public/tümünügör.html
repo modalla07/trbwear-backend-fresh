@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="HandheldFriendly" content="true" />
+    <title>Tümünü Gör</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        /* Header */
+        .header {
+            background: #fff;
+            padding: 12px 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            padding: 8px;
+        }
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            color: #333;
+        }
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+        .header-icons i {
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+            padding: 8px;
+            position: relative;
+        }
+        .cart-count {
+            background: #ff4500;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            min-width: 16px;
+            text-align: center;
+            line-height: 1;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 8px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .filter-section::-webkit-scrollbar {
+            display: none;
+        }
+        .filter-btn {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .filter-btn.active {
+            background: #ff7b00;
+            color: white;
+        }
+
+        /* Products Grid */
+        .products-container {
+            padding: 10px 15px;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Product Card */
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .product-image {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        /* Badge */
+        .product-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: linear-gradient(90deg, #ff7b00, #ff9500);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            z-index: 2;
+        }
+        .product-badge.discount {
+            background: linear-gradient(90deg, #ff4444, #ff6666);
+        }
+        .product-badge.new {
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+        }
+
+        /* Favorite Button */
+        .fav-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(4px);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 2;
+        }
+        .fav-btn:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+        .fav-btn i {
+            color: #ff7b00;
+            font-size: 16px;
+        }
+
+        /* Product Info */
+        .product-info {
+            padding: 12px;
+        }
+        .product-brand {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .product-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            line-height: 1.3;
+            height: 35px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        .stars {
+            color: #ff9900;
+            font-size: 14px;
+        }
+        .rating-count {
+            color: #666;
+            font-size: 11px;
+        }
+        .product-price {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 15px;
+            height: 20px;
+        }
+        .current-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff7b00;
+        }
+        .old-price {
+            font-size: 14px;
+            color: #999;
+            text-decoration: line-through;
+        }
+        .add-to-cart {
+            width: 100%;
+            background: #ff7b00;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .add-to-cart:hover {
+            background: #e66a00;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 16px;
+            }
+            .product-image {
+                height: 240px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Alt Menü */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: white;
+            border-top: 1px solid #ddd;
+            padding: 6px 0;
+            z-index: 2500;
+        }
+        .bottom-nav a {
+            text-decoration: none;
+            color: #333;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .bottom-nav a img {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <button class="back-btn" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <div class="header-title">Tümünü Gör</div>
+        <div class="header-icons">
+            <i class="fas fa-search"></i>
+            <i class="fas fa-shopping-cart">
+                <span class="cart-count">0</span>
+            </i>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <button class="filter-btn active" onclick="filterProducts('all')">Tümü</button>
+        <button class="filter-btn" onclick="filterProducts('new')">Yeni</button>
+        <button class="filter-btn" onclick="filterProducts('discount')">İndirimli</button>
+        <button class="filter-btn" onclick="filterProducts('popular')">Popüler</button>
+        <button class="filter-btn" onclick="filterProducts('kadın')">Kadın</button>
+        <button class="filter-btn" onclick="filterProducts('erkek')">Erkek</button>
+        <button class="filter-btn" onclick="filterProducts('çocuk')">Çocuk</button>
+    </div>
+
+    <!-- Products Container -->
+    <div class="products-container">
+        <div id="loading" class="loading">
+            <i class="fas fa-spinner fa-spin"></i> Yükleniyor...
+        </div>
+        <div id="products-grid" class="products-grid" style="display: none;"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="index.html">
+            <img src="home.png" alt="Ana Sayfa">
+            Ana Sayfa
+        </a>
+        <a href="favoriler.html">
+            <img src="like.png" alt="Kategoriler">
+            Favorilerim
+        </a>
+        <a href="sepet.html">
+            <img src="cart.png" alt="Sepet">
+            Sepet
+        </a>
+        <a href="profil.html">
+            <img src="profile.png" alt="Profil">
+            Profil
+        </a>
+    </div>
+
+    <script>
+        // Ürün veritabanı
+        const products = {
+            80: {
+                title: "Kadın Pliseli Pantolon",
+                brand: "Fashion Elite",
+                price: 599.99,
+                oldPrice: 799.99,
+                image: "erkek.jpg",
+                rating: 4,
+                reviewCount: 89,
+                description: "Şık ve rahat kesimi ile günlük kullanıma uygun pliseli pantolon.",
+                sizes: ["S", "M", "L", "XL"],
+                colors: ["Beyaz", "Siyah"],
+                badge: "İndirim",
+                badgeType: "discount",
+                category: "kadın",
+                stock: 45
+            },
+            81: {
+                title: "Erkek Casual Gömlek",
+                brand: "Modern Style",
+                price: 299.99,
+                oldPrice: null,
+                image: "erkek.jpg",
+                rating: 5,
+                reviewCount: 156,
+                description: "Rahat kesimi ile günlük kullanıma uygun erkek gömleği.",
+                sizes: ["S", "M", "L", "XL", "XXL"],
+                colors: ["Mavi", "Beyaz", "Gri"],
+                badge: "Yeni",
+                badgeType: "new",
+                category: "erkek",
+                stock: 32
+            },
+            82: {
+                title: "Çocuk Renkli T-shirt",
+                brand: "Kids Fashion",
+                price: 149.99,
+                oldPrice: null,
+                image: "erkek.jpg",
+                rating: 4,
+                reviewCount: 203,
+                description: "Pamuklu kumaştan üretilmiş çocuk t-shirt.",
+                sizes: ["4-5 Yaş", "6-7 Yaş", "8-9 Yaş"],
+                colors: ["Kırmızı", "Mavi", "Sarı"],
+                badge: "Popüler",
+                badgeType: "popular",
+                category: "çocuk",
+                stock: 78
+            },
+            83: {
+                title: "Kadın Yazlık Elbise",
+                brand: "Summer Collection",
+                price: 449.99,
+                oldPrice: 599.99,
+                image: "erkek.jpg",
+                rating: 4,
+                reviewCount: 124,
+                description: "Hafif ve ferah yazlık elbise.",
+                sizes: ["XS", "S", "M", "L"],
+                colors: ["Mor", "Pembe", "Beyaz"],
+                badge: "İndirim",
+                badgeType: "discount",
+                category: "kadın",
+                stock: 23
+            },
+            84: {
+                title: "Erkek Spor Ayakkabı",
+                brand: "Sport Line",
+                price: 899.99,
+                oldPrice: null,
+                image: "erkek.jpg",
+                rating: 5,
+                reviewCount: 89,
+                description: "Rahat ve dayanıklı spor ayakkabısı.",
+                sizes: ["40", "41", "42", "43", "44"],
+                colors: ["Siyah", "Beyaz", "Gri"],
+                badge: "Yeni",
+                badgeType: "new",
+                category: "erkek",
+                stock: 56
+            },
+            85: {
+                title: "Çocuk Kış Montu",
+                brand: "Winter Kids",
+                price: 799.99,
+                oldPrice: 999.99,
+                image: "erkek.jpg",
+                rating: 4,
+                reviewCount: 67,
+                description: "Su geçirmez çocuk kış montu.",
+                sizes: ["3-4 Yaş", "5-6 Yaş", "7-8 Yaş"],
+                colors: ["Lacivert", "Kırmızı", "Yeşil"],
+                badge: "İndirim",
+                badgeType: "discount",
+                category: "çocuk",
+                stock: 34
+            },
+            86: {
+                title: "Kadın Topuklu Ayakkabı",
+                brand: "Elegant Shoes",
+                price: 599.99,
+                oldPrice: null,
+                image: "erkek.jpg",
+                rating: 4,
+                reviewCount: 145,
+                description: "Şık ve rahat topuklu ayakkabı.",
+                sizes: ["36", "37", "38", "39", "40"],
+                colors: ["Siyah", "Krem", "Bordo"],
+                badge: "Popüler",
+                badgeType: "popular",
+                category: "kadın",
+                stock: 41
+            },
+            87: {
+                title: "Erkek Denim Pantolon",
+                brand: "Denim Co.",
+                price: 399.99,
+                oldPrice: null,
+                image: "erkek.jpg",
+                rating: 5,
+                reviewCount: 198,
+                description: "Kaliteli denim kumaştan üretilmiş pantolon.",
+                sizes: ["30", "32", "34", "36", "38"],
+                colors: ["Koyu Mavi", "Açık Mavi"],
+                badge: "Yeni",
+                badgeType: "new",
+                category: "erkek",
+                stock: 67
+            },
+            88: {
+                title: "Çocuk Okul Çantası",
+                brand: "School Gear",
+                price: 249.99,
+                oldPrice: null,
+                image: "erkek.jpg",
+                rating: 4,
+                reviewCount: 112,
+                description: "Dayanıklı ve rahat okul çantası.",
+                sizes: ["Tek Beden"],
+                colors: ["Mavi", "Kırmızı", "Yeşil"],
+                badge: "Popüler",
+                badgeType: "popular",
+                category: "çocuk",
+                stock: 89
+            },
+            89: {
+                title: "Kadın İş Blazer",
+                brand: "Professional",
+                price: 699.99,
+                oldPrice: 899.99,
+                image: "erkek.jpg",
+                rating: 5,
+                reviewCount: 76,
+                description: "Profesyonel görünüm için ideal blazer.",
+                sizes: ["S", "M", "L", "XL"],
+                colors: ["Siyah", "Lacivert", "Gri"],
+                badge: "İndirim",
+                badgeType: "discount",
+                category: "kadın",
+                stock: 28
+            }
+        };
+
+        let currentFilter = 'all';
+        let cartCount = 0;
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                loadProducts();
+                updateCartCount();
+            }, 500);
+        });
+
+        // Ürünleri yükle
+        function loadProducts() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('products-grid').style.display = 'grid';
+            renderProducts();
+        }
+
+        // Ürünleri render et
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            const filteredProducts = getFilteredProducts();
+
+            filteredProducts.forEach(([id, product]) => {
+                const card = createProductCard(id, product);
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtrelenmiş ürünleri getir
+        function getFilteredProducts() {
+            const productArray = Object.entries(products);
+            
+            if (currentFilter === 'all') return productArray;
+            if (currentFilter === 'new') return productArray.filter(([id, p]) => p.badgeType === 'new');
+            if (currentFilter === 'discount') return productArray.filter(([id, p]) => p.badgeType === 'discount');
+            if (currentFilter === 'popular') return productArray.filter(([id, p]) => p.badgeType === 'popular');
+            
+            return productArray.filter(([id, p]) => p.category === currentFilter);
+        }
+
+        // Ürün kartı oluştur
+        function createProductCard(id, product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.onclick = () => window.location.href = `detay.html?id=${id}`;
+
+            const stars = createStars(product.rating);
+            const badgeClass = product.badgeType === 'discount' ? 'discount' : 
+                              product.badgeType === 'new' ? 'new' : '';
+
+            card.innerHTML = `
+                <div class="product-image">
+                    <img src="${product.image}" alt="${product.title}">
+                    <div class="product-badge ${badgeClass}">${product.badge}</div>
+                    <button class="fav-btn" onclick="event.stopPropagation(); toggleFavorite(this, ${id})">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-brand">${product.brand}</div>
+                    <div class="product-title">${product.title}</div>
+                    <div class="product-rating">
+                        <div class="stars">${stars}</div>
+                        <div class="rating-count">(${product.reviewCount})</div>
+                    </div>
+                    <div class="product-price">
+                        <div class="current-price">${product.price.toFixed(2)} TL</div>
+                        ${product.oldPrice ? `<div class="old-price">${product.oldPrice.toFixed(2)} TL</div>` : ''}
+                    </div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart(${id})">
+                        <i class="fas fa-shopping-cart"></i> Sepete Ekle
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Yıldızları oluştur
+        function createStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= rating ? '★' : '☆';
+            }
+            return stars;
+        }
+
+        // Filter products
+        function filterProducts(filter) {
+            currentFilter = filter;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            renderProducts();
+        }
+
+        // Toggle favorite
+        function toggleFavorite(btn, productId) {
+            const icon = btn.querySelector('i');
+            if (icon.classList.contains('far')) {
+                icon.classList.replace('far', 'fas');
+                console.log(`Ürün ${productId} favorilere eklendi`);
+            } else {
+                icon.classList.replace('fas', 'far');
+                console.log(`Ürün ${productId} favorilerden çıkarıldı`);
+            }
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products[productId];
+            if (!product) return;
+
+            cartCount++;
+            updateCartCount();
+
+            // Button animation
+            const buttons = document.querySelectorAll(`button[onclick*="addToCart(${productId})"]`);
+            buttons.forEach(btn => {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Eklendi!';
+                btn.style.background = '#22c55e';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#ff7b00';
+                    btn.disabled = false;
+                }, 1500);
+            });
+
+            console.log(`${product.title} sepete eklendi`);
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            const cartCountEl = document.querySelector('.cart-count');
+            if (cartCountEl) {
+                cartCountEl.textContent = cartCount;
+            }
+        }
+
+        // Search functionality
+        document.querySelector('.fa-search').addEventListener('click', function() {
+            const searchTerm = prompt('Ürün ara:');
+            if (searchTerm) {
+                console.log('Arama:', searchTerm);
+                // Burada arama fonksiyonu implementasyonu yapılacak
+            }
+        });
+
+        // Cart click
+        document.querySelector('.fa-shopping-cart').addEventListener('click', function() {
+            console.log('Sepete yönlendiriliyor...');
+            // window.location.href = 'sepet.html';
+        });
+    </script>
+</body>
+</html>

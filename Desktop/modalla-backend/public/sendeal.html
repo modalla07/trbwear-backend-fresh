@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Banner Slider</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .slider-container {
+      position: relative;
+      width: 90%;
+      max-width: 600px;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .slider-wrapper {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+    .slide {
+      min-width: 100%;
+      height: 200px;
+    }
+    .slide a {
+      display: block;
+      height: 100%;
+      width: 100%;
+    }
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 15px;
+    }
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 30px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.3);
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 50%;
+      z-index: 10;
+    }
+    .arrow:hover {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .arrow.left {
+      left: 10px;
+    }
+    .arrow.right {
+      right: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slider-container">
+    <div class="slider-wrapper" id="slider">
+      <div class="slide"><a href="https://ornek-link1.com"><img src="https://via.placeholder.com/600x200?text=Banner+1" alt="Banner 1"></a></div>
+      <div class="slide"><a href="https://ornek-link2.com"><img src="https://via.placeholder.com/600x200?text=Banner+2" alt="Banner 2"></a></div>
+      <div class="slide"><a href="https://ornek-link3.com"><img src="https://via.placeholder.com/600x200?text=Banner+3" alt="Banner 3"></a></div>
+      <div class="slide"><a href="https://ornek-link4.com"><img src="https://via.placeholder.com/600x200?text=Banner+4" alt="Banner 4"></a></div>
+      <div class="slide"><a href="https://ornek-link5.com"><img src="https://via.placeholder.com/600x200?text=Banner+5" alt="Banner 5"></a></div>
+      <div class="slide"><a href="https://ornek-link6.com"><img src="https://via.placeholder.com/600x200?text=Banner+6" alt="Banner 6"></a></div>
+    </div>
+    <button class="arrow left" onclick="prevSlide()">‹</button>
+    <button class="arrow right" onclick="nextSlide()">›</button>
+  </div>
+
+  <script>
+    let currentIndex = 0;
+    const slider = document.getElementById('slider');
+    const totalSlides = slider.children.length;
+
+    function updateSlider() {
+      slider.style.transform = `translateX(-${currentIndex * 100}%)`;
+    }
+
+    function prevSlide() {
+      currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+      updateSlider();
+    }
+
+    function nextSlide() {
+      currentIndex = (currentIndex + 1) % totalSlides;
+      updateSlider();
+    }
+  </script>
+
+</body>
+</html>
